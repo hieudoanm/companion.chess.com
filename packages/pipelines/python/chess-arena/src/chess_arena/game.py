@@ -37,14 +37,14 @@ def play_game(
 
     node = game
     plies = 0
-    while not board.is_game_over() and plies < max_plies:
+    # claim_draw=True ends the game on claimable draws too (threefold,
+    # fifty-move) instead of letting them run to the move limit
+    while not board.is_game_over(claim_draw=True) and plies < max_plies:
         policy = policy_white if board.turn == chess.WHITE else policy_black
         move = policy.choose_move(board, temperature=temperature, rng=rng)
         board.push(move)
         node = node.add_variation(move)
         plies += 1
-        if plies >= max_plies and not board.is_game_over():
-            break
 
     if board.is_game_over(claim_draw=True):
         result = board.result(claim_draw=True)

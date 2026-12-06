@@ -140,6 +140,95 @@ def cmd_match(args: argparse.Namespace) -> None:
     print(f"games + series.json -> {args.out}")
 
 
+def _new_row() -> dict:
+    return {
+        "points": 0.0,
+        "mw": 0,
+        "md": 0,
+        "ml": 0,
+        "wins": 0,
+        "draws": 0,
+        "losses": 0,
+        "games": 0,
+    }
+
+
+def _series_players(summary: dict) -> list[str]:
+    players = sorted(
+        {g["white"] for g in summary["games_detail"]}
+        | {g["black"] for g in summary["games_detail"]}
+    )
+    if len(players) != 2:
+        raise ValueError(f"series involves {len(players)} players: {players}")
+    return players
+
+
+def _record_series(table: dict, summary: dict) -> None:
+    """Fold one series summary into the standings table (match points)."""
+    pa_name, pb_name = _series_players(summary)
+    for name in (pa_name, pb_name):
+        table[name]["games"] += summary["unique_games"]
+    # per-game points inside this series decide the match result
+    series_pts = {pa_name: 0.0, pb_name: 0.0}
+    for g in summary["games_detail"]:
+        w_name, b_name = g["white"], g["black"]
+        if g["result"] == "1/2-1/2":
+            series_pts[w_name] += 0.5
+            series_pts[b_name] += 0.5
+            table[w_name]["draws"] += 1
+            table[b_name]["draws"] += 1
+        elif g["result"] == "1-0":
+            series_pts[w_name] += 1
+            table[w_name]["wins"] += 1
+            table[b_name]["losses"] += 1
+        else:
+            series_pts[b_name] += 1
+            table[b_name]["wins"] += 1
+            table[w_name]["losses"] += 1
+    # match points: series winner +2, loser +0, tied series +1 each
+    diff = series_pts[pa_name] - series_pts[pb_name]
+    if diff > 0:
+        table[pa_name]["points"] += 2
+        table[pa_name]["mw"] += 1
+        table[pb_name]["ml"] += 1
+    elif diff < 0:
+        table[pb_name]["points"] += 2
+        table[pb_name]["mw"] += 1
+        table[pa_name]["ml"] += 1
+    else:
+        table[pa_name]["points"] += 1
+        table[pb_name]["points"] += 1
+        table[pa_name]["md"] += 1
+        table[pb_name]["md"] += 1
+    print(
+        f"  series: {pa_name} {series_pts[pa_name]:.1f} - "
+        f"{series_pts[pb_name]:.1f} {pb_name}"
+        + (" (tied)" if diff == 0 else ""),
+        flush=True,
+    )
+
+
+def _ranked(table: dict) -> list:
+    return sorted(
+        table.items(),
+        key=lambda kv: (-kv[1]["points"], -kv[1]["mw"], -kv[1]["wins"], kv[0]),
+    )
+
+
+def _print_standings(ranked: list) -> None:
+    print("\n=== standings ===")
+    print(
+        f"{'player':<20} {'pts':>4} {'series':>9} {'W':>3} {'D':>3} "
+        f"{'L':>3} {'games':>5}"
+    )
+    for name, s in ranked:
+        series = f"{s['mw']}-{s['md']}-{s['ml']}"
+        print(
+            f"{name:<20} {s['points']:>4.0f} {series:>9} {s['wins']:>3} "
+            f"{s['draws']:>3} {s['losses']:>3} {s['games']:>5}"
+        )
+
+
 def cmd_tournament(args: argparse.Namespace) -> None:
     """Round-robin: every pair of --model bots plays `games` games."""
     import itertools
@@ -161,19 +250,7 @@ def cmd_tournament(args: argparse.Namespace) -> None:
 
     # standings: match points per series (series winner +2, tied +1 each),
     # plus per-game W/D/L and series record for tiebreaks
-    table = {
-        n: {
-            "points": 0.0,
-            "mw": 0,
-            "md": 0,
-            "ml": 0,
-            "wins": 0,
-            "draws": 0,
-            "losses": 0,
-            "games": 0,
-        }
-        for n in names
-    }
+    table = {n: _new_row() for n in names}
     pair_results = []
     for idx, (pa, pb) in enumerate(itertools.combinations(policies, 2)):
         print(f"\n=== {pa.name} vs {pb.name} ===", flush=True)
@@ -200,61 +277,9 @@ def cmd_tournament(args: argparse.Namespace) -> None:
                 "duplicates_skipped": summary["duplicates_skipped"],
             }
         )
-        for name in (pa.name, pb.name):
-            table[name]["games"] += summary["unique_games"]
-        # per-game points inside this series decide the match result
-        series_pts = {pa.name: 0.0, pb.name: 0.0}
-        for g in summary["games_detail"]:
-            w_name, b_name = g["white"], g["black"]
-            if g["result"] == "1/2-1/2":
-                series_pts[w_name] += 0.5
-                series_pts[b_name] += 0.5
-                table[w_name]["draws"] += 1
-                table[b_name]["draws"] += 1
-            elif g["result"] == "1-0":
-                series_pts[w_name] += 1
-                table[w_name]["wins"] += 1
-                table[b_name]["losses"] += 1
-            else:
-                series_pts[b_name] += 1
-                table[b_name]["wins"] += 1
-                table[w_name]["losses"] += 1
-        # match points: series winner +2, loser +0, tied series +1 each
-        diff = series_pts[pa.name] - series_pts[pb.name]
-        if diff > 0:
-            table[pa.name]["points"] += 2
-            table[pa.name]["mw"] += 1
-            table[pb.name]["ml"] += 1
-        elif diff < 0:
-            table[pb.name]["points"] += 2
-            table[pb.name]["mw"] += 1
-            table[pa.name]["ml"] += 1
-        else:
-            table[pa.name]["points"] += 1
-            table[pb.name]["points"] += 1
-            table[pa.name]["md"] += 1
-            table[pb.name]["md"] += 1
-        print(
-            f"  series: {pa.name} {series_pts[pa.name]:.1f} - "
-            f"{series_pts[pb.name]:.1f} {pb.name}"
-            + (" (tied)" if diff == 0 else ""),
-            flush=True,
-        )
-    ranked = sorted(
-        table.items(),
-        key=lambda kv: (-kv[1]["points"], -kv[1]["mw"], -kv[1]["wins"], kv[0]),
-    )
-    print("\n=== standings ===")
-    print(
-        f"{'player':<20} {'pts':>4} {'series':>9} {'W':>3} {'D':>3} "
-        f"{'L':>3} {'games':>5}"
-    )
-    for name, s in ranked:
-        print(
-            f"{name:<20} {s['points']:>4.0f} "
-            f"{s['mw']}-{s['md']}-{s['ml']:>5} {s['wins']:>3} "
-            f"{s['draws']:>3} {s['losses']:>3} {s['games']:>5}"
-        )
+        _record_series(table, summary)
+    ranked = _ranked(table)
+    _print_standings(ranked)
     standings = {
         "models": names,
         "games_per_pair": args.games,
@@ -263,6 +288,45 @@ def cmd_tournament(args: argparse.Namespace) -> None:
     }
     (out_dir / "standings.json").write_text(json.dumps(standings, indent=2) + "\n")
     print(f"\nstandings + pair series -> {out_dir}")
+
+
+def cmd_standings(args: argparse.Namespace) -> None:
+    """Aggregate *-vs-*/series.json dirs (e.g. from parallel `match` runs)."""
+    root = Path(args.dir)
+    series_paths = sorted(root.glob("*-vs-*/series.json"))
+    if not series_paths:
+        raise SystemExit(f"no *-vs-*/series.json under {root}")
+    summaries = [json.loads(p.read_text()) for p in series_paths]
+    names = sorted({n for s in summaries for n in _series_players(s)})
+    table = {n: _new_row() for n in names}
+    pair_results = []
+    for path, summary in zip(series_paths, summaries):
+        a_name, b_name = _series_players(summary)
+        pair_results.append(
+            {
+                "a": a_name,
+                "b": b_name,
+                "dir": path.parent.name,
+                "score": summary["score"],
+                "unique_games": summary["unique_games"],
+                "duplicates_skipped": summary["duplicates_skipped"],
+            }
+        )
+        print(f"\n=== {a_name} vs {b_name} ===", flush=True)
+        _record_series(table, summary)
+    ranked = _ranked(table)
+    _print_standings(ranked)
+    games_per_pair = args.games or max(s["unique_games"] for s in summaries)
+    standings = {
+        "models": names,
+        "games_per_pair": games_per_pair,
+        "pairs": pair_results,
+        "standings": [{"player": n, **s} for n, s in ranked],
+    }
+    out_dir = Path(args.out) if args.out else root
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "standings.json").write_text(json.dumps(standings, indent=2) + "\n")
+    print(f"\nstandings -> {out_dir / 'standings.json'}")
 
 
 def cmd_render(args: argparse.Namespace) -> None:
@@ -383,6 +447,30 @@ def main() -> None:
     p_t.add_argument("--gif-size", type=int, default=400)
     p_t.add_argument("--gif-delay", type=int, default=700)
     p_t.set_defaults(func=cmd_tournament)
+
+    p_s = sub.add_parser(
+        "standings",
+        help="aggregate *-vs-*/series.json dirs into standings.json",
+    )
+    p_s.add_argument(
+        "--dir",
+        type=Path,
+        required=True,
+        help="dir containing *-vs-*/series.json (e.g. results/tournament)",
+    )
+    p_s.add_argument(
+        "--games",
+        type=int,
+        default=None,
+        help="games per pair for standings.json (default: max seen)",
+    )
+    p_s.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="output dir for standings.json (default: --dir)",
+    )
+    p_s.set_defaults(func=cmd_standings)
 
     p_r = sub.add_parser("render", help="render PGN game(s) to GIF(s)")
     src = p_r.add_mutually_exclusive_group(required=True)

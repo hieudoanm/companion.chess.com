@@ -4,6 +4,10 @@ name: Train Bots
 # Downloads each player's chess.com archive, trains the policy+value
 # CNN, and uploads the resulting ONNX as a workflow artifact.
 # To add a player, extend strategy.matrix.player below.
+#
+# Arena: a plan job discovers the uploaded bot-* artifacts, then every
+# pair plays its series in a parallel matrix job; a final standings job
+# aggregates the per-pair series.json files.
 
 on:
   workflow_dispatch:
@@ -35,6 +39,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   train:
@@ -62,9 +67,19 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
 
       - name: Set up Python
         run: uv python install 3.14
+
+      - name: Cache game archives
+        uses: actions/cache@v4
+        with:
+          path: packages/pipelines/data/players
+          key: chess-archives-${{ matrix.player }}-${{ github.run_id }}
+          restore-keys: |
+            chess-archives-${{ matrix.player }}-
 
       - name: Download game archive
         run: uv run packages/pipelines/data/download.py --player "${{ matrix.player }}"
@@ -109,14 +124,45 @@ jobs:
           path: packages/pipelines/python/chess-arena/models/${{ matrix.player }}/
           retention-days: 7
 
-  # Single round-robin tournament: every trained bot plays every other.
-  arena:
-    name: Arena — tournament
-    runs-on: macos-latest
-    timeout-minutes: 300
+  # Discovers which bot-* artifacts actually uploaded (a failed train leg
+  # is skipped, not fatal) and emits every pair as a matrix entry.
+  plan:
+    name: Plan pairs
+    runs-on: ubuntu-latest
     needs: train
+    if: always()
+    outputs:
+      pairs: ${{ steps.pairs.outputs.pairs }}
+    steps:
+      - id: pairs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TC: ${{ inputs.time-control }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[].name' \
+            | grep "^bot-${TC}-" | sed "s/^bot-${TC}-//" | sort -u > /tmp/players.txt
+          echo "players:"; cat /tmp/players.txt
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import itertools, json
+          names = [l.strip() for l in open("/tmp/players.txt") if l.strip()]
+          pairs = [{"a": a, "b": b} for a, b in itertools.combinations(names, 2)]
+          print("pairs=" + json.dumps(pairs))
+          EOF
+
+  # One job per pair — all series play in parallel.
+  arena:
+    name: Arena ${{ matrix.pair.a }} vs ${{ matrix.pair.b }}
+    runs-on: macos-latest
+    timeout-minutes: 120
+    needs: plan
+    if: needs.plan.outputs.pairs != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: ${{ fromJSON(needs.plan.outputs.pairs) }}
     concurrency:
-      group: ${{ github.workflow }}-arena
+      group: ${{ github.workflow }}-arena-${{ matrix.pair.a }}-${{ matrix.pair.b }}
       cancel-in-progress: true
     steps:
       - name: Checkout
@@ -124,41 +170,94 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
 
       - name: Set up Python
         run: uv python install 3.14
 
-      - name: Download trained models
+      - name: Download model A
         uses: actions/download-artifact@v8.0.2
         with:
-          pattern: bot-*
+          name: bot-${{ inputs.time-control }}-${{ matrix.pair.a }}
           path: arena-models
-          merge-multiple: true
+
+      - name: Download model B
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: bot-${{ inputs.time-control }}-${{ matrix.pair.b }}
+          path: arena-models
 
       - name: Install stockfish
         run: brew install stockfish
 
-      - name: Play tournament
+      - name: Play series
         working-directory: packages/pipelines/python/chess-arena
         run: |
+          set -euo pipefail
           uv sync
-          MODELS=$(ls "$GITHUB_WORKSPACE"/arena-models/*.onnx | sort | tr '\n' ' ')
-          test -n "$MODELS" || { echo "no models downloaded"; ls arena-models; exit 1; }
-          echo "tournament: $MODELS"
-          # shellcheck disable=SC2086
-          uv run chess-arena tournament \
-            --model $MODELS \
+          PAIR="${{ matrix.pair.a }}-vs-${{ matrix.pair.b }}"
+          echo "series: $PAIR"
+          uv run chess-arena match \
+            --model-a "$GITHUB_WORKSPACE/arena-models/${{ matrix.pair.a }}.onnx" \
+            --model-b "$GITHUB_WORKSPACE/arena-models/${{ matrix.pair.b }}.onnx" \
+            --name-a "${{ matrix.pair.a }}" \
+            --name-b "${{ matrix.pair.b }}" \
             --games "${{ inputs.games }}" \
             --temperature "${{ inputs.temperature }}" \
-            --out results/tournament
+            --seed "${{ strategy.job-index }}" \
+            --out "results/tournament/$PAIR"
 
       - name: Evaluate series
         working-directory: packages/pipelines/python/chess-arena
         run: |
-          for d in results/tournament/*-vs-*/; do
-            echo "eval $d"
-            uv run chess-arena eval --dir "$d" --depth 12
-          done
+          PAIR="${{ matrix.pair.a }}-vs-${{ matrix.pair.b }}"
+          uv run chess-arena eval --dir "results/tournament/$PAIR" --depth 12
+
+      - name: Upload pair results
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: pair-${{ matrix.pair.a }}-vs-${{ matrix.pair.b }}
+          path: |
+            packages/pipelines/python/chess-arena/results/tournament/${{ matrix.pair.a }}-vs-${{ matrix.pair.b }}/
+            packages/pipelines/python/chess-arena/evals/${{ matrix.pair.a }}-vs-${{ matrix.pair.b }}/
+          retention-days: 7
+          if-no-files-found: warn
+
+  standings:
+    name: Tournament standings
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: arena
+    if: always() && needs.arena.result != 'skipped'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.14
+
+      - name: Download pair results
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: pair-*
+          path: packages/pipelines/python/chess-arena
+          merge-multiple: true
+
+      - name: Aggregate standings
+        working-directory: packages/pipelines/python/chess-arena
+        run: |
+          set -euo pipefail
+          uv sync
+          ls results/tournament/
+          uv run chess-arena standings \
+            --dir results/tournament \
+            --games "${{ inputs.games }}"
 
       - name: Record arena metrics
         if: always()
@@ -182,7 +281,7 @@ jobs:
               print(f"#### {matchup}")
               print()
               print("| player | moves | avg_cp_loss | mistakes | blunders |")
-              print("|---|---|---|---|---|")
+              print("|---|---|---|---|---|---|")
               for name, p in json.load(open(ev))["players"].items():
                   print(f"| {name} | {p['moves']} | {p['avg_cp_loss']} | {p['mistakes']} | {p['blunders']} |")
               print()
