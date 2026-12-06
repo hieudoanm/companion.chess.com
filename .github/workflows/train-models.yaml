@@ -1,6 +1,6 @@
-name: Train Bots
+name: Train Models
 
-# Manual-trigger bot training on Apple Silicon runners (MPS).
+# Manual-trigger bot training on ubuntu-latest runners (CPU).
 # Downloads each player's chess.com archive, trains the policy+value
 # CNN, and uploads the resulting ONNX as a workflow artifact.
 # To add a player, extend strategy.matrix.player below.
@@ -44,7 +44,7 @@ permissions:
 jobs:
   train:
     name: Train ${{ matrix.player }}
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 300
     concurrency:
       group: ${{ github.workflow }}-${{ matrix.player }}
@@ -94,7 +94,7 @@ jobs:
             --sample "${{ inputs.sample }}" \
             --epochs "${{ inputs.epochs }}" \
             --time-control "${{ inputs.time-control }}" \
-            --device mps \
+            --device cpu \
             --out "../chess-arena/models/${{ matrix.player }}/${{ matrix.player }}.onnx" \
             2>&1 | tee /tmp/train.log
 
@@ -153,7 +153,7 @@ jobs:
   # One job per pair — all series play in parallel.
   arena:
     name: Arena ${{ matrix.pair.a }} vs ${{ matrix.pair.b }}
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     needs: plan
     if: needs.plan.outputs.pairs != '[]'
@@ -189,7 +189,7 @@ jobs:
           path: arena-models
 
       - name: Install stockfish
-        run: brew install stockfish
+        run: sudo apt-get update && sudo apt-get install -y stockfish
 
       - name: Play series
         working-directory: packages/pipelines/python/chess-arena
