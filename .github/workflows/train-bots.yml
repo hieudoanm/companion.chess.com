@@ -1,16 +1,13 @@
 name: Train bots
 
 # Manual-trigger bot training on Apple Silicon runners (MPS).
-# Downloads the player's chess.com archive, trains the policy+value
+# Downloads each player's chess.com archive, trains the policy+value
 # CNN, and uploads the resulting ONNX as a workflow artifact.
+# To add a player, extend strategy.matrix.player below.
 
 on:
   workflow_dispatch:
     inputs:
-      player:
-        description: 'chess.com username (directory under data/players/)'
-        required: true
-        default: hikaru
       sample:
         description: 'reservoir sample size (0 = all positions)'
         required: true
@@ -19,19 +16,26 @@ on:
         description: 'training epochs'
         required: true
         default: '4'
+      games:
+        description: 'arena series length'
+        required: true
+        default: '40'
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ inputs.player }}
-  cancel-in-progress: true
-
 jobs:
   train:
-    name: Train ${{ inputs.player }}
+    name: Train ${{ matrix.player }}
     runs-on: macos-latest
     timeout-minutes: 300
+    concurrency:
+      group: ${{ github.workflow }}-${{ matrix.player }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        player: [hikaru, magnuscarlsen]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -43,24 +47,24 @@ jobs:
         run: uv python install 3.14
 
       - name: Download game archive
-        run: uv run packages/pipelines/data/download.py --player "${{ inputs.player }}"
+        run: uv run packages/pipelines/data/download.py --player "${{ matrix.player }}"
 
       - name: Train bot
         working-directory: packages/pipelines/python/chess-bot
         run: |
           uv sync
           uv run chess-bot train \
-            --player "${{ inputs.player }}" \
+            --player "${{ matrix.player }}" \
             --sample "${{ inputs.sample }}" \
             --epochs "${{ inputs.epochs }}" \
             --device mps \
-            --out "../chess-arena/models/${{ inputs.player }}/${{ inputs.player }}.onnx" \
+            --out "../chess-arena/models/${{ matrix.player }}/${{ matrix.player }}.onnx" \
             2>&1 | tee /tmp/train.log
 
       - name: Record metrics
         if: always()
         run: |
-          PLAYER="${{ inputs.player }}"
+          PLAYER="${{ matrix.player }}"
           SAMPLE="${{ inputs.sample }}"
           EPOCHS="${{ inputs.epochs }}"
           POSITIONS=$(grep -oE '[0-9,]+ training positions' /tmp/train.log | grep -oE '[0-9,]+' | head -1)
@@ -79,6 +83,79 @@ jobs:
       - name: Upload model
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: bot-${{ inputs.player }}
-          path: packages/pipelines/python/chess-arena/models/${{ inputs.player }}/
+          name: bot-${{ matrix.player }}
+          path: packages/pipelines/python/chess-arena/models/${{ matrix.player }}/
+          retention-days: 30
+
+  arena:
+    name: Arena — trained bots
+    runs-on: macos-latest
+    timeout-minutes: 300
+    needs: train
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7.6.0
+
+      - name: Set up Python
+        run: uv python install 3.14
+
+      - name: Download trained models
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: bot-*
+          path: arena-models
+          merge-multiple: true
+
+      - name: Install stockfish
+        run: brew install stockfish
+
+      - name: Play series
+        working-directory: packages/pipelines/python/chess-arena
+        run: |
+          uv sync
+          MODELS=$(ls "$GITHUB_WORKSPACE"/arena-models/*.onnx | sort)
+          A=$(echo "$MODELS" | sed -n '1p')
+          B=$(echo "$MODELS" | sed -n '2p')
+          echo "match: $A vs $B"
+          uv run chess-arena match \
+            --model-a "$A" --model-b "$B" \
+            --games "${{ inputs.games }}" \
+            --out results/arena
+
+      - name: Evaluate series
+        working-directory: packages/pipelines/python/chess-arena
+        run: uv run chess-arena eval --dir results/arena --depth 12
+
+      - name: Record arena metrics
+        if: always()
+        working-directory: packages/pipelines/python/chess-arena
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          print("### Arena results")
+          print()
+          summary = "results/arena/series.json"
+          ev = "evals/arena/summary.json"
+          if os.path.exists(summary):
+              score = json.load(open(summary))["score"]
+              for k, v in score.items():
+                  print(f"- {k}: {v}")
+          if os.path.exists(ev):
+              print()
+              print("| player | moves | avg_cp_loss | mistakes | blunders |")
+              print("|---|---|---|---|---|")
+              for name, s in json.load(open(ev))["players"].items():
+                  print(f"| {name} | {s['moves']} | {s['avg_cp_loss']} | {s['mistakes']} | {s['blunders']} |")
+          EOF
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: arena-results
+          path: |
+            packages/pipelines/python/chess-arena/results/
+            packages/pipelines/python/chess-arena/evals/
           retention-days: 30
