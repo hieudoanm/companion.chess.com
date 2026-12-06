@@ -74,7 +74,7 @@ jobs:
         run: uv python install 3.14
 
       - name: Cache game archives
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: packages/pipelines/data/players
           key: chess-archives-${{ matrix.player }}-${{ github.run_id }}
