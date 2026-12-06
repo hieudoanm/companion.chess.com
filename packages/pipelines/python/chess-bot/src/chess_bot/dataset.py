@@ -27,6 +27,7 @@ def load_positions(
     limit: int = 0,
     sample: int = 0,
     seed: int = 0,
+    time_control: set[str] | None = None,
 ) -> list[tuple[str, str, float]]:
     """Load (fen, uci, score) positions; ``sample`` reservoir-samples N uniformly.
 
@@ -41,7 +42,9 @@ def load_positions(
     positions: list[tuple[str, str, float]] = []
     seen = 0
     t0 = time.time()
-    for pos in iter_positions(pgn_path, player, limit=limit):
+    for pos in iter_positions(
+        pgn_path, player, limit=limit, time_control=time_control
+    ):
         seen += 1
         if seen % PROGRESS_EVERY == 0:
             kept = len(reservoir) if reservoir is not None else len(positions)

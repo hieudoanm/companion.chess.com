@@ -8,6 +8,50 @@ import chess.pgn
 
 RESULT_SCORE = {"1-0": 1.0, "0-1": -1.0, "1/2-1/2": 0.0}
 
+# selectable time-control buckets (by base time in seconds)
+TC_CLASSES = ("bullet", "blitz", "rapid")
+
+
+def time_control_seconds(tc: str) -> int | None:
+    """Base seconds from a PGN TimeControl header ("180+2" -> 180)."""
+    base = (tc or "").split("+")[0].strip()
+    if base in ("", "-"):
+        return None
+    try:
+        return int(base)
+    except ValueError:
+        return None
+
+
+def time_control_class(tc: str) -> str:
+    """Classify a TimeControl header.
+
+    Selectable buckets are bullet <3m, blitz 3–10m, rapid 10–60m
+    (``TC_CLASSES``); ≥60m is "classical" and unset ``-`` is
+    "correspondence" — neither is selectable via ``--time-control``.
+    """
+    secs = time_control_seconds(tc)
+    if secs is None:
+        return "correspondence"
+    if secs < 180:
+        return "bullet"
+    if secs < 600:
+        return "blitz"
+    if secs < 3600:
+        return "rapid"
+    return "classical"
+
+
+def parse_time_controls(value: str | None) -> set[str] | None:
+    """"blitz,rapid" -> {"blitz", "rapid"}; empty/None -> None (no filter)."""
+    if not value:
+        return None
+    classes = {c.strip().lower() for c in value.split(",") if c.strip()}
+    bad = classes - set(TC_CLASSES)
+    if bad:
+        raise ValueError(f"unknown time control(s): {sorted(bad)}")
+    return classes or None
+
 
 def player_color(game: chess.pgn.Game, player: str) -> chess.Color | None:
     """Return the colour the player held, or None if absent from the game."""
@@ -30,16 +74,25 @@ def iter_games(pgn_path: str | Path) -> Iterator[chess.pgn.Game]:
 
 
 def iter_positions(
-    pgn_path: str | Path, player: str, limit: int = 0
+    pgn_path: str | Path,
+    player: str,
+    limit: int = 0,
+    time_control: set[str] | None = None,
 ) -> Iterator[tuple[str, str, float]]:
     """Yield (fen, uci, score) per move the player made.
 
     ``score`` is the game result for the side to move at that position:
     +1.0 win, 0.0 draw, -1.0 loss — the value-head training target.
-    Games without a result are skipped.
+    Games without a result are skipped. ``time_control`` restricts to
+    games whose TimeControl class is in the set (see ``TC_CLASSES``).
     """
     count = 0
     for game in iter_games(pgn_path):
+        if time_control is not None and (
+            time_control_class(game.headers.get("TimeControl", ""))
+            not in time_control
+        ):
+            continue
         color = player_color(game, player)
         if color is None:
             continue

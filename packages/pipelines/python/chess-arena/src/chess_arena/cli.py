@@ -331,7 +331,9 @@ def main() -> None:
         "tournament",
         help="round-robin: every pair of --model bots plays a series",
     )
-    p_t.add_argument("--model", nargs="+", required=True, help="ONNX bots (2+)")
+    p_t.add_argument(
+        "--model", dest="models", nargs="+", required=True, help="ONNX bots (2+)"
+    )
     p_t.add_argument("--games", type=int, default=40)
     p_t.add_argument("--max-plies", type=int, default=300)
     p_t.add_argument("--temperature", type=float, default=0.0)

@@ -10,7 +10,13 @@ import torch
 
 from . import dataset as ds
 from . import model as mdl
-from .games import iter_games, iter_positions
+from .games import (
+    TC_CLASSES,
+    iter_games,
+    iter_positions,
+    parse_time_controls,
+    time_control_class,
+)
 from .inference import OnnxPolicy
 
 DEFAULT_DATA = Path(__file__).resolve().parents[4] / "data" / "players"
@@ -22,22 +28,34 @@ def default_games(player: str) -> Path:
 
 def cmd_stats(args: argparse.Namespace) -> None:
     games_path = Path(args.games) if args.games else default_games(args.player)
+    tcs = parse_time_controls(args.time_control)
     n_games = 0
     results = {"1-0": 0, "0-1": 0, "1/2-1/2": 0}
     for game in iter_games(games_path):
+        if tcs is not None and (
+            time_control_class(game.headers.get("TimeControl", "")) not in tcs
+        ):
+            continue
         n_games += 1
         result = game.headers.get("Result", "")
         if result in results:
             results[result] += 1
-    positions = list(iter_positions(games_path, args.player, limit=args.limit))
-    print(f"{args.player}: {n_games} games, {len(positions)} moves")
+    positions = list(
+        iter_positions(games_path, args.player, limit=args.limit, time_control=tcs)
+    )
+    scope = f" [{args.time_control}]" if args.time_control else ""
+    print(f"{args.player}{scope}: {n_games} games, {len(positions)} moves")
     print(f"  record: {results}")
 
 
 def cmd_train(args: argparse.Namespace) -> None:
     games_path = Path(args.games) if args.games else default_games(args.player)
     positions = ds.load_positions(
-        str(games_path), args.player, limit=args.limit, sample=args.sample
+        str(games_path),
+        args.player,
+        limit=args.limit,
+        sample=args.sample,
+        time_control=parse_time_controls(args.time_control),
     )
     print(f"{len(positions)} training positions from {games_path}")
 
@@ -78,7 +96,11 @@ def cmd_play(args: argparse.Namespace) -> None:
     games_path = Path(args.games) if args.games else default_games(args.player)
     agree = total = 0
     sampled = 0
-    for fen, uci, _ in iter_positions(games_path, args.player):
+    for fen, uci, _ in iter_positions(
+        games_path,
+        args.player,
+        time_control=parse_time_controls(args.time_control),
+    ):
         if args.sample and sampled >= args.sample:
             break
         sampled += 1
@@ -106,6 +128,14 @@ def main() -> None:
             help="games.pgn path (default: ../../data/players/<user>/games.pgn)",
         )
         p.add_argument("--limit", type=int, default=0, help="max positions")
+        p.add_argument(
+            "--time-control",
+            default="rapid",
+            metavar="CLASSES",
+            help="comma-separated time controls to keep: "
+            + ",".join(TC_CLASSES)
+            + " (default: rapid)",
+        )
 
     p_stats = sub.add_parser("stats", help="game/move counts for a player")
     add_player(p_stats)

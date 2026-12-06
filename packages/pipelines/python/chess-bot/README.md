@@ -47,6 +47,12 @@ uv run chess-bot predict --model hikaru.onnx --fen "<FEN>"
 uv run chess-bot play   --model hikaru.onnx --player Hikaru --sample 500
 ```
 
+`stats`, `train`, and `play` accept `--time-control` to keep only games of
+given speed classes (comma-separated: `bullet,blitz,rapid`; default:
+`rapid`). Buckets follow the PGN `TimeControl` header: bullet <3min,
+blitz 3–10min, rapid 10–60min; ≥60min ("classical") and unset `-`
+("correspondence") games are always excluded.
+
 ## Conventions
 
 - Python 3.14 (`.python-version`) — onnxruntime has no cp315 wheels yet;

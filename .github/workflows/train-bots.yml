@@ -24,6 +24,14 @@ on:
         description: 'match sampling temperature (0 = deterministic)'
         required: true
         default: '1.0'
+      time-control:
+        description: 'train only on this time control'
+        type: choice
+        options:
+          - bullet
+          - blitz
+          - rapid
+        default: rapid
 
 permissions:
   contents: read
@@ -62,6 +70,7 @@ jobs:
             --player "${{ matrix.player }}" \
             --sample "${{ inputs.sample }}" \
             --epochs "${{ inputs.epochs }}" \
+            --time-control "${{ inputs.time-control }}" \
             --device mps \
             --out "../chess-arena/models/${{ matrix.player }}/${{ matrix.player }}.onnx" \
             2>&1 | tee /tmp/train.log
@@ -88,7 +97,7 @@ jobs:
       - name: Upload model
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: bot-${{ matrix.player }}
+          name: bot-${{ inputs.time-control }}-${{ matrix.player }}
           path: packages/pipelines/python/chess-arena/models/${{ matrix.player }}/
           retention-days: 7
 
