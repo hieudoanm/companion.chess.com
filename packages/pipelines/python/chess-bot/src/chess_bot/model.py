@@ -87,7 +87,15 @@ def train_model(
     from .dataset import collate
 
     torch.manual_seed(seed)
-    model = PolicyValueNet().to(device)
+    try:
+        model = PolicyValueNet().to(device)
+    except RuntimeError:
+        # e.g. MPS requested but unavailable (VMs without Metal GPU)
+        if device == "cpu":
+            raise
+        print(f"device {device!r} unavailable, falling back to cpu")
+        device = "cpu"
+        model = PolicyValueNet().to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr)
     train_loader = DataLoader(
         train_ds, batch_size=batch_size, shuffle=True, collate_fn=collate

@@ -52,6 +52,7 @@ jobs:
       - name: Train bot
         working-directory: packages/pipelines/python/chess-bot
         run: |
+          set -euo pipefail
           uv sync
           uv run chess-bot train \
             --player "${{ matrix.player }}" \
@@ -85,7 +86,7 @@ jobs:
         with:
           name: bot-${{ matrix.player }}
           path: packages/pipelines/python/chess-arena/models/${{ matrix.player }}/
-          retention-days: 30
+          retention-days: 7
 
   arena:
     name: Arena — trained bots
@@ -158,4 +159,4 @@ jobs:
           path: |
             packages/pipelines/python/chess-arena/results/
             packages/pipelines/python/chess-arena/evals/
-          retention-days: 30
+          retention-days: 7
