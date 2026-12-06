@@ -3,14 +3,14 @@ name = "chess-bot-pipeline"
 version = "0.1.0"
 description = "chess.com player-mimic bot — game archives to move-policy model exported as ONNX"
 readme = "README.md"
-requires-python = ">=3.12,<3.15"
+requires-python = "==3.14.10"
 dependencies = [
     "python-chess==1.999",
     "numpy==2.5.5",
     "torch==2.15.0",
     "onnx==1.23.2",
     "onnxruntime==1.32.0",
-    "onnxscript>=0.7.2",
+    "onnxscript==0.7.2",
 ]
 
 [project.scripts]
