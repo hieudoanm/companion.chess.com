@@ -14,6 +14,108 @@ from .policy import OnnxPolicy
 from . import render as rend
 
 
+def run_series(
+    policy_a: OnnxPolicy,
+    policy_b: OnnxPolicy,
+    games: int,
+    out_dir: Path,
+    *,
+    max_plies: int,
+    temperature: float,
+    seed: int,
+    gifs: bool = False,
+    gif_size: int = 400,
+    gif_delay: int = 700,
+) -> dict:
+    """Play `games` games between two policies; returns the series summary."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    wins = {policy_a.name: 0, policy_b.name: 0, "draw": 0}
+    game_list = []
+    seen: set[tuple[str, ...]] = set()
+    duplicates = 0
+    t0 = time.time()
+    for i in range(games):
+        # alternate colours: even games A=White, odd games B=White
+        if i % 2 == 0:
+            white, black = policy_a, policy_b
+        else:
+            white, black = policy_b, policy_a
+        game = play_game(
+            white,
+            black,
+            max_plies=max_plies,
+            temperature=temperature,
+            seed=seed + i,
+        )
+        # deterministic policies replay the identical line — count it once
+        sig = tuple(m.uci() for m in game.mainline_moves())
+        if sig in seen:
+            duplicates += 1
+            print(
+                f"game {i + 1:>2}/{games}: duplicate line, skipped",
+                flush=True,
+            )
+            continue
+        seen.add(sig)
+        result = game.headers["Result"]
+        if result == "1/2-1/2":
+            wins["draw"] += 1
+        elif result == "1-0":
+            wins[white.name] += 1
+        else:
+            wins[black.name] += 1
+        n = len(game_list) + 1
+        pgn_path = out_dir / f"game-{n:02d}.pgn"
+        pgn_path.write_text(str(game) + "\n")
+        if gifs:
+            gif_dir = Path("games") / out_dir.name
+            rend.game_to_gif(
+                pgn_path,
+                gif_dir / f"game-{n:02d}.gif",
+                size=gif_size,
+                delay_ms=gif_delay,
+            )
+        game_list.append(
+            {
+                "game": n,
+                "white": white.name,
+                "black": black.name,
+                "result": result,
+                "termination": game.headers.get("Termination", ""),
+                "pgn": pgn_path.name,
+            }
+        )
+        print(
+            f"game {n:>2}/{games}: {white.name} vs {black.name} "
+            f"-> {result} ({game.headers.get('Termination', '')})",
+            flush=True,
+        )
+
+    elapsed = time.time() - t0
+    summary = {
+        "model_a": str(policy_a.path),
+        "model_b": str(policy_b.path),
+        "games": games,
+        "unique_games": len(game_list),
+        "duplicates_skipped": duplicates,
+        "score": wins,
+        "elapsed_s": round(elapsed, 1),
+    }
+    (out_dir / "series.json").write_text(
+        json.dumps({**summary, "games_detail": game_list}, indent=2) + "\n"
+    )
+    summary["games_detail"] = game_list
+    print(
+        f"\nseries over {len(game_list)} unique games"
+        + (f" ({duplicates} duplicates skipped)" if duplicates else "")
+        + f" in {elapsed:.0f}s: "
+        f"{policy_a.name} {wins[policy_a.name]} - "
+        f"{wins['draw']} draws - {policy_b.name} {wins[policy_b.name]}"
+    )
+    return summary
+
+
 def cmd_match(args: argparse.Namespace) -> None:
     search_kwargs = {
         "search": args.search,
@@ -23,73 +125,107 @@ def cmd_match(args: argparse.Namespace) -> None:
     policy_a = OnnxPolicy(args.model_a, name=args.name_a, **search_kwargs)
     policy_b = OnnxPolicy(args.model_b, name=args.name_b, **search_kwargs)
 
+    run_series(
+        policy_a,
+        policy_b,
+        args.games,
+        Path(args.out),
+        max_plies=args.max_plies,
+        temperature=args.temperature,
+        seed=args.seed,
+        gifs=args.gifs,
+        gif_size=args.gif_size,
+        gif_delay=args.gif_delay,
+    )
+    print(f"games + series.json -> {args.out}")
+
+
+def cmd_tournament(args: argparse.Namespace) -> None:
+    """Round-robin: every pair of --model bots plays `games` games."""
+    import itertools
+
+    search_kwargs = {
+        "search": args.search,
+        "policy_weight": args.policy_weight,
+        "value_weight": args.value_weight,
+    }
+    policies = [OnnxPolicy(m, **search_kwargs) for m in args.models]
+    names = [p.name for p in policies]
+    if len(set(names)) != len(names):
+        raise SystemExit("duplicate model names — pass unique files")
+
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    wins = {policy_a.name: 0, policy_b.name: 0, "draw": 0}
-    games = []
-    t0 = time.time()
-    for i in range(args.games):
-        # alternate colours: even games A=White, odd games B=White
-        if i % 2 == 0:
-            white, black = policy_a, policy_b
-        else:
-            white, black = policy_b, policy_a
-        game = play_game(
-            white,
-            black,
+    # standings: points (win=1, draw=0.5), wins, games played
+    table = {
+        n: {"points": 0.0, "wins": 0, "draws": 0, "losses": 0, "games": 0}
+        for n in names
+    }
+    pair_results = []
+    for idx, (pa, pb) in enumerate(itertools.combinations(policies, 2)):
+        print(f"\n=== {pa.name} vs {pb.name} ===", flush=True)
+        series_dir = out_dir / f"{pa.name}-vs-{pb.name}"
+        summary = run_series(
+            pa,
+            pb,
+            args.games,
+            series_dir,
             max_plies=args.max_plies,
             temperature=args.temperature,
-            seed=args.seed + i,
+            seed=args.seed + idx * 1000,
+            gifs=args.gifs,
+            gif_size=args.gif_size,
+            gif_delay=args.gif_delay,
         )
-        result = game.headers["Result"]
-        if result == "1/2-1/2":
-            wins["draw"] += 1
-        elif result == "1-0":
-            wins[white.name] += 1
-        else:
-            wins[black.name] += 1
-        pgn_path = out_dir / f"game-{i + 1:02d}.pgn"
-        pgn_path.write_text(str(game) + "\n")
-        if args.gifs:
-            gif_dir = Path("games") / out_dir.name
-            rend.game_to_gif(
-                pgn_path,
-                gif_dir / f"game-{i + 1:02d}.gif",
-                size=args.gif_size,
-                delay_ms=args.gif_delay,
-            )
-        games.append(
+        pair_results.append(
             {
-                "game": i + 1,
-                "white": white.name,
-                "black": black.name,
-                "result": result,
-                "termination": game.headers.get("Termination", ""),
-                "pgn": pgn_path.name,
+                "a": pa.name,
+                "b": pb.name,
+                "dir": series_dir.name,
+                "score": summary["score"],
+                "unique_games": summary["unique_games"],
+                "duplicates_skipped": summary["duplicates_skipped"],
             }
         )
-        print(
-            f"game {i + 1:>2}/{args.games}: {white.name} vs {black.name} "
-            f"-> {result} ({game.headers.get('Termination', '')})",
-            flush=True,
-        )
-
-    elapsed = time.time() - t0
-    summary = {
-        "model_a": str(args.model_a),
-        "model_b": str(args.model_b),
-        "games": args.games,
-        "score": wins,
-        "elapsed_s": round(elapsed, 1),
-    }
-    (out_dir / "series.json").write_text(json.dumps({**summary, "games_detail": games}, indent=2) + "\n")
-    print(
-        f"\nseries over {args.games} games in {elapsed:.0f}s: "
-        f"{policy_a.name} {wins[policy_a.name]} - "
-        f"{wins['draw']} draws - {policy_b.name} {wins[policy_b.name]}"
+        for name in (pa.name, pb.name):
+            table[name]["games"] += summary["unique_games"]
+        for g in summary["games_detail"]:
+            w_name, b_name = g["white"], g["black"]
+            if g["result"] == "1/2-1/2":
+                table[w_name]["points"] += 0.5
+                table[b_name]["points"] += 0.5
+                table[w_name]["draws"] += 1
+                table[b_name]["draws"] += 1
+            elif g["result"] == "1-0":
+                table[w_name]["points"] += 1
+                table[w_name]["wins"] += 1
+                table[b_name]["losses"] += 1
+            else:
+                table[b_name]["points"] += 1
+                table[b_name]["wins"] += 1
+                table[w_name]["losses"] += 1
+    ranked = sorted(
+        table.items(),
+        key=lambda kv: (-kv[1]["points"], -kv[1]["wins"], kv[0]),
     )
-    print(f"games + series.json -> {out_dir}")
+    print("\n=== standings ===")
+    print(f"{'player':<20} {'pts':>5} {'W':>3} {'D':>3} {'L':>3} {'games':>5}")
+    for name, s in ranked:
+        print(
+            f"{name:<20} {s['points']:>5.1f} {s['wins']:>3} "
+            f"{s['draws']:>3} {s['losses']:>3} {s['games']:>5}"
+        )
+    standings = {
+        "models": names,
+        "games_per_pair": args.games,
+        "pairs": pair_results,
+        "standings": [
+            {"player": n, **s} for n, s in ranked
+        ],
+    }
+    (out_dir / "standings.json").write_text(json.dumps(standings, indent=2) + "\n")
+    print(f"\nstandings + pair series -> {out_dir}")
 
 
 def cmd_render(args: argparse.Namespace) -> None:
@@ -191,6 +327,24 @@ def main() -> None:
     p.add_argument("--gif-delay", type=int, default=700, help="ms per ply")
     p.set_defaults(func=cmd_match)
 
+    p_t = sub.add_parser(
+        "tournament",
+        help="round-robin: every pair of --model bots plays a series",
+    )
+    p_t.add_argument("--model", nargs="+", required=True, help="ONNX bots (2+)")
+    p_t.add_argument("--games", type=int, default=40)
+    p_t.add_argument("--max-plies", type=int, default=300)
+    p_t.add_argument("--temperature", type=float, default=0.0)
+    p_t.add_argument("--seed", type=int, default=0)
+    p_t.add_argument("--search", type=int, default=1, choices=[0, 1, 2])
+    p_t.add_argument("--policy-weight", type=float, default=0.3)
+    p_t.add_argument("--value-weight", type=float, default=1.0)
+    p_t.add_argument("--out", type=Path, default=None)
+    p_t.add_argument("--gifs", action="store_true")
+    p_t.add_argument("--gif-size", type=int, default=400)
+    p_t.add_argument("--gif-delay", type=int, default=700)
+    p_t.set_defaults(func=cmd_tournament)
+
     p_r = sub.add_parser("render", help="render PGN game(s) to GIF(s)")
     src = p_r.add_mutually_exclusive_group(required=True)
     src.add_argument("--pgn", type=Path, help="single PGN file")
@@ -217,6 +371,11 @@ def main() -> None:
         a = args.name_a or Path(args.model_a).stem
         b = args.name_b or Path(args.model_b).stem
         args.out = Path("results") / f"{a}-vs-{b}-{stamp}"
+    if args.command == "tournament" and args.out is None:
+        import datetime
+
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        args.out = Path("results") / f"tournament-{stamp}"
     args.func(args)
 
 

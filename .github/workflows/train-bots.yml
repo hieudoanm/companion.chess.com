@@ -1,4 +1,4 @@
-name: Train bots
+name: Train Bots
 
 # Manual-trigger bot training on Apple Silicon runners (MPS).
 # Downloads each player's chess.com archive, trains the policy+value
@@ -20,6 +20,10 @@ on:
         description: 'arena series length'
         required: true
         default: '40'
+      temperature:
+        description: 'match sampling temperature (0 = deterministic)'
+        required: true
+        default: '1.0'
 
 permissions:
   contents: read
@@ -35,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        player: [hikaru, magnuscarlsen]
+        player: [hikaru, magnuscarlsen, gmwso, fabianocaruana]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -82,17 +86,21 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload model
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: bot-${{ matrix.player }}
           path: packages/pipelines/python/chess-arena/models/${{ matrix.player }}/
           retention-days: 7
 
+  # Single round-robin tournament: every trained bot plays every other.
   arena:
-    name: Arena — trained bots
+    name: Arena — tournament
     runs-on: macos-latest
     timeout-minutes: 300
     needs: train
+    concurrency:
+      group: ${{ github.workflow }}-arena
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -113,47 +121,57 @@ jobs:
       - name: Install stockfish
         run: brew install stockfish
 
-      - name: Play series
+      - name: Play tournament
         working-directory: packages/pipelines/python/chess-arena
         run: |
           uv sync
-          MODELS=$(ls "$GITHUB_WORKSPACE"/arena-models/*.onnx | sort)
-          A=$(echo "$MODELS" | sed -n '1p')
-          B=$(echo "$MODELS" | sed -n '2p')
-          echo "match: $A vs $B"
-          uv run chess-arena match \
-            --model-a "$A" --model-b "$B" \
+          MODELS=$(ls "$GITHUB_WORKSPACE"/arena-models/*.onnx | sort | tr '\n' ' ')
+          test -n "$MODELS" || { echo "no models downloaded"; ls arena-models; exit 1; }
+          echo "tournament: $MODELS"
+          # shellcheck disable=SC2086
+          uv run chess-arena tournament \
+            $(for m in $MODELS; do printf -- '--model %s ' "$m"; done) \
             --games "${{ inputs.games }}" \
-            --out results/arena
+            --temperature "${{ inputs.temperature }}" \
+            --out results/tournament
 
       - name: Evaluate series
         working-directory: packages/pipelines/python/chess-arena
-        run: uv run chess-arena eval --dir results/arena --depth 12
+        run: |
+          for d in results/tournament/*-vs-*/; do
+            echo "eval $d"
+            uv run chess-arena eval --dir "$d" --depth 12
+          done
 
       - name: Record arena metrics
         if: always()
         working-directory: packages/pipelines/python/chess-arena
         run: |
           python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          import json, os
-          print("### Arena results")
+          import json, os, glob
+          print("### Tournament standings")
           print()
-          summary = "results/arena/series.json"
-          ev = "evals/arena/summary.json"
-          if os.path.exists(summary):
-              score = json.load(open(summary))["score"]
-              for k, v in score.items():
-                  print(f"- {k}: {v}")
-          if os.path.exists(ev):
+          path = "results/tournament/standings.json"
+          if os.path.exists(path):
+              s = json.load(open(path))
+              print("| # | player | pts | W | D | L | games |")
+              print("|---|---|---|---|---|---|---|")
+              for i, row in enumerate(s["standings"], 1):
+                  print(f"| {i} | {row['player']} | {row['points']} | {row['wins']} | {row['draws']} | {row['losses']} | {row['games']} |")
+          print()
+          for ev in sorted(glob.glob("evals/*-vs-*/summary.json")):
+              matchup = ev.split("/")[1]
+              print(f"#### {matchup}")
               print()
               print("| player | moves | avg_cp_loss | mistakes | blunders |")
               print("|---|---|---|---|---|")
-              for name, s in json.load(open(ev))["players"].items():
-                  print(f"| {name} | {s['moves']} | {s['avg_cp_loss']} | {s['mistakes']} | {s['blunders']} |")
+              for name, p in json.load(open(ev))["players"].items():
+                  print(f"| {name} | {p['moves']} | {p['avg_cp_loss']} | {p['mistakes']} | {p['blunders']} |")
+              print()
           EOF
 
       - name: Upload results
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: arena-results
           path: |

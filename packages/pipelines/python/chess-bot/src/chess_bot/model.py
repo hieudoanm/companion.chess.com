@@ -6,6 +6,8 @@ v2 ONNX contract:
              expected score in [-1, 1])
 """
 
+import time
+
 import torch
 from torch import nn
 
@@ -104,11 +106,20 @@ def train_model(
         val_ds, batch_size=batch_size * 4, shuffle=False, collate_fn=collate
     )
 
+    n_steps = len(train_loader)
+    print(
+        f"training on {device}: {len(train_ds)} train / {len(val_ds)} val, "
+        f"batch={batch_size}, {n_steps} steps/epoch, {epochs} epochs"
+    )
+
     history = []
+    t_all = time.time()
     for epoch in range(epochs):
         model.train()
         total_loss = total_n = 0.0
-        for xs, ys, masks, vs in train_loader:
+        t_epoch = time.time()
+        log_every = max(1, n_steps // 20)
+        for step, (xs, ys, masks, vs) in enumerate(train_loader, 1):
             xs, ys, masks = xs.to(device), ys.to(device), masks.to(device)
             vs = vs.to(device)
             logits = model.logits(xs)
@@ -121,6 +132,16 @@ def train_model(
             opt.step()
             total_loss += loss.item() * len(ys)
             total_n += len(ys)
+            if step % log_every == 0 or step == n_steps:
+                elapsed = time.time() - t_epoch
+                rate = step / max(elapsed, 1e-9)
+                eta = (n_steps - step) / max(rate, 1e-9)
+                print(
+                    f"  epoch {epoch + 1}/{epochs} step {step}/{n_steps} "
+                    f"loss={total_loss / max(total_n, 1):.4f} "
+                    f"({rate:.1f} it/s, eta {eta / 60:.1f}m)",
+                    flush=True,
+                )
 
         model.eval()
         val_loss = val_correct = val_n = val_vloss = 0.0
@@ -142,13 +163,16 @@ def train_model(
             "val_loss": val_loss / max(val_n, 1),
             "val_acc": val_correct / max(val_n, 1),
             "val_vloss": val_vloss / max(val_n, 1),
+            "epoch_s": round(time.time() - t_epoch, 1),
         }
         history.append(row)
         print(
             f"epoch {row['epoch']}: train_loss={row['train_loss']:.4f} "
             f"val_loss={row['val_loss']:.4f} val_acc={row['val_acc']:.4f} "
-            f"val_vloss={row['val_vloss']:.4f}"
+            f"val_vloss={row['val_vloss']:.4f} ({row['epoch_s']}s)",
+            flush=True,
         )
+    print(f"training done in {(time.time() - t_all) / 60:.1f}m on {device}")
     return model, history
 
 

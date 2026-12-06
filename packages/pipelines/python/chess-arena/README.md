@@ -15,7 +15,7 @@ uv run chess-arena match \
 
 Trained bots live in `models/<username>/` (gitignored artifacts, produced
 by `../chess-bot` `chess-bot train --out ../chess-arena/models/<user>/<user>.onnx`).
-Each `.onnx` needs its sibling `.onnx.data` weights file alongside it.
+Each `.onnx` is a single self-contained file (weights embedded).
 
 - Colours alternate each game (A is White on even games, Black on odd).
 - `--search N` adds value-head lookahead on top of the policy:
@@ -29,6 +29,24 @@ Each `.onnx` needs its sibling `.onnx.data` weights file alongside it.
 - `--gifs` also renders each game to `games/<series>/game-NN.gif`.
 - Each game is written as PGN plus a `series.json` summary under
   `results/<a>-vs-<b>-<timestamp>/`.
+- Identical game lines (deterministic policies) are played once and
+  counted as duplicates — `series.json` reports `unique_games` and
+  `duplicates_skipped`.
+
+## Tournaments (round-robin)
+
+```bash
+uv run chess-arena tournament \
+    --model models/hikaru/hikaru.onnx \
+    --model models/magnuscarlsen/magnuscarlsen.onnx \
+    --model models/gmwso/gmwso.onnx \
+    --games 40 --temperature 1.0
+```
+
+Every pair of `--model` bots plays `games` games (colours alternate).
+Pair series land in `results/tournament-<ts>/<a>-vs-<b>/` and a
+`standings.json` + printed table ranks players by points
+(win=1, draw=0.5; tiebreak: wins).
 
 ## Rendering replays
 
@@ -73,4 +91,5 @@ Bots must be `chess-bot` **v2** ONNX exports: inputs `planes [B,26,8,8]`
 ```bash
 uv run pytest -q
 uv run chess-arena match --model-a A.onnx --model-b B.onnx --games 40
+uv run chess-arena tournament --model A.onnx --model B.onnx --model C.onnx --games 20
 ```
