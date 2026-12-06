@@ -54,7 +54,27 @@ jobs:
             --sample "${{ inputs.sample }}" \
             --epochs "${{ inputs.epochs }}" \
             --device mps \
-            --out "../chess-arena/models/${{ inputs.player }}/${{ inputs.player }}.onnx"
+            --out "../chess-arena/models/${{ inputs.player }}/${{ inputs.player }}.onnx" \
+            2>&1 | tee /tmp/train.log
+
+      - name: Record metrics
+        if: always()
+        run: |
+          PLAYER="${{ inputs.player }}"
+          SAMPLE="${{ inputs.sample }}"
+          EPOCHS="${{ inputs.epochs }}"
+          POSITIONS=$(grep -oE '[0-9,]+ training positions' /tmp/train.log | grep -oE '[0-9,]+' | head -1)
+          FINAL=$(grep 'final val_acc' /tmp/train.log | tail -1)
+          VAL_ACC=$(echo "$FINAL" | grep -oE 'val_acc=[0-9.]+' | cut -d= -f2)
+          VAL_LOSS=$(echo "$FINAL" | grep -oE 'val_loss=[0-9.]+' | cut -d= -f2)
+          VAL_VLOSS=$(grep 'val_vloss' /tmp/train.log | tail -1 | grep -oE 'val_vloss=[0-9.]+' | cut -d= -f2)
+          {
+            echo "### Bot metrics — $PLAYER"
+            echo
+            echo "| player | positions | sample | epochs | val_acc | val_loss | val_vloss |"
+            echo "|---|---|---|---|---|---|---|"
+            echo "| $PLAYER | ${POSITIONS:-?} | $SAMPLE | $EPOCHS | ${VAL_ACC:-n/a} | ${VAL_LOSS:-n/a} | ${VAL_VLOSS:-n/a} |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload model
         uses: actions/upload-artifact@v4.6.2
