@@ -1,4 +1,4 @@
-"""Torch dataset over (fen, uci) player positions."""
+"""Torch dataset over (fen, uci, score) player positions."""
 
 import sys
 import time
@@ -10,7 +10,7 @@ import torch
 from torch.utils.data import Dataset
 
 from .features import (
-    board_to_features,
+    board_to_planes,
     legal_mask,
     move_to_index,
     POLICY_DIM,
@@ -27,17 +27,18 @@ def load_positions(
     limit: int = 0,
     sample: int = 0,
     seed: int = 0,
-) -> list[tuple[str, str]]:
-    """Load (fen, uci) positions; ``sample`` reservoir-samples N uniformly.
+) -> list[tuple[str, str, float]]:
+    """Load (fen, uci, score) positions; ``sample`` reservoir-samples N uniformly.
 
-    Prints a heartbeat to stderr every ``PROGRESS_EVERY`` positions so
-    long PGN parses don't look stuck.
+    ``score`` is the game result for the side to move (+1/-1/0) — the
+    value-head target. Prints a heartbeat to stderr every
+    ``PROGRESS_EVERY`` positions so long PGN parses don't look stuck.
     """
     import random
 
     rng = random.Random(seed) if sample > 0 else None
-    reservoir: list[tuple[str, str]] | None = [] if sample > 0 else None
-    positions: list[tuple[str, str]] = []
+    reservoir: list[tuple[str, str, float]] | None = [] if sample > 0 else None
+    positions: list[tuple[str, str, float]] = []
     seen = 0
     t0 = time.time()
     for pos in iter_positions(pgn_path, player, limit=limit):
@@ -67,36 +68,39 @@ def load_positions(
 
 
 class MoveDataset(Dataset):
-    """Each item: (features[782], target_index, legal_mask[8192])."""
+    """Each item: (planes[26,8,8], target_index, legal_mask[8192], value)."""
 
-    def __init__(self, positions: list[tuple[str, str]]):
+    def __init__(self, positions: list[tuple[str, str, float]]):
         self.positions = positions
 
     def __len__(self) -> int:
         return len(self.positions)
 
     def __getitem__(self, i: int):
-        fen, uci = self.positions[i]
+        fen, uci, score = self.positions[i]
         board = chess.Board(fen)
         move = chess.Move.from_uci(uci)
         target = move_to_index(move)
         if target is None or move not in board.legal_moves:
             # Promotion edge cases or corrupt data — skip via zero target
             target = 0
-        x = torch.from_numpy(board_to_features(board))
+        x = torch.from_numpy(board_to_planes(board))
         mask = torch.from_numpy(legal_mask(board))
-        return x, target, mask
+        return x, target, mask, torch.tensor(score, dtype=torch.float32)
 
 
 def collate(batch):
     xs = torch.stack([b[0] for b in batch])
     ys = torch.tensor([b[1] for b in batch], dtype=torch.long)
     masks = torch.stack([b[2] for b in batch])
-    return xs, ys, masks
+    vs = torch.stack([b[3] for b in batch])
+    return xs, ys, masks, vs
 
 
 def random_split(
-    positions: list[tuple[str, str]], val_frac: float, seed: int = 0
+    positions: list[tuple[str, str, float]],
+    val_frac: float,
+    seed: int = 0,
 ) -> tuple[MoveDataset, MoveDataset]:
     rng = np.random.default_rng(seed)
     order = rng.permutation(len(positions))

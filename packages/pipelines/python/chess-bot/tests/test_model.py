@@ -4,11 +4,15 @@ import pytest
 import torch
 
 from chess_bot.dataset import MoveDataset, random_split
-from chess_bot.features import board_to_features, legal_mask
+from chess_bot.features import (
+    N_PLANES,
+    board_to_planes,
+    legal_mask,
+)
 from chess_bot.games import iter_games, iter_positions, player_color
 from chess_bot.model import (
     POLICY_DIM,
-    PolicyNet,
+    PolicyValueNet,
     export_onnx,
     masked_ce_loss,
 )
@@ -46,10 +50,24 @@ def test_iter_positions_filters_player(tmp_path):
     pgn.write_text(PGN)
     positions = list(iter_positions(pgn, "Alice", limit=10))
     assert len(positions) == 10
-    for fen, uci in positions:
+    for fen, uci, score in positions:
         board = chess.Board(fen)
         # every yielded move must be legal for the side to move
         assert chess.Move.from_uci(uci) in board.legal_moves
+        assert score in (1.0, 0.0, -1.0)
+
+
+def test_iter_positions_score_is_game_result(tmp_path):
+    pgn = tmp_path / "g.pgn"
+    pgn.write_text(PGN)
+    # iter_positions only yields the player's own turns, so the
+    # side-to-move score equals the player's game result:
+    # Alice won both games (+1), Bob lost both (-1).
+    alice = list(iter_positions(pgn, "Alice"))
+    bob = list(iter_positions(pgn, "Bob"))
+    assert alice and bob
+    assert all(s == 1.0 for _, _, s in alice)
+    assert all(s == -1.0 for _, _, s in bob)
 
 
 VARIANT_PGN = """[Event "960"]
@@ -80,7 +98,7 @@ def test_iter_positions_skips_variant_games(tmp_path):
     positions = list(iter_positions(pgn, "Alice"))
     # only the normal game's moves survive (e4, Nf3)
     assert len(positions) == 2
-    for fen, _ in positions:
+    for fen, _, _ in positions:
         chess.Board(fen)  # must all be parseable
 
 
@@ -89,30 +107,41 @@ def test_move_dataset_item_shapes(tmp_path):
     pgn.write_text(PGN)
     positions = list(iter_positions(pgn, "Alice"))[:20]
     ds = MoveDataset(positions)
-    x, y, mask = ds[0]
-    assert x.shape == (782,)
+    x, y, mask, v = ds[0]
+    assert x.shape == (N_PLANES, 8, 8)
     assert mask.shape == (POLICY_DIM,)
     assert 0 <= int(y) < POLICY_DIM
+    assert -1.0 <= float(v) <= 1.0
+
+
+def test_board_to_planes_startpos():
+    planes = board_to_planes(chess.Board())
+    assert planes.shape == (N_PLANES, 8, 8)
+    # 32 pieces on piece planes; stm plane 12 stays 0 (white to move)
+    assert planes[:12].sum() == 32
+    assert planes[12].sum() == 0.0
+    # castling KQkq all set -> planes 13-16 all ones
+    assert planes[13:17].sum() == 4 * 64
 
 
 def test_random_split_covers_all():
-    positions = [("8/8/8/8/8/8/8/K6k w - - 0 1", "a1a2")] * 50
+    positions = [("8/8/8/8/8/8/8/K6k w - - 0 1", "a1a2", 1.0)] * 50
     train, val = random_split(positions, val_frac=0.1, seed=0)
     assert len(train) + len(val) == 50
     assert len(val) == 5
 
 
-def test_policy_net_shapes_and_masked_output():
-    net = PolicyNet()
-    x = torch.randn(4, 782)
+def test_policy_value_net_shapes():
+    net = PolicyValueNet()
+    x = torch.randn(4, N_PLANES, 8, 8)
     mask = torch.zeros(4, POLICY_DIM)
     mask[:, :20] = 1.0
-    logits = net.logits(x)
-    assert logits.shape == (4, POLICY_DIM)
-    probs = net(x, mask)
+    probs, value = net(x, mask)
     assert probs.shape == (4, POLICY_DIM)
+    assert value.shape == (4,)
     assert torch.allclose(probs.sum(dim=-1), torch.ones(4), atol=1e-5)
     assert (probs[:, 20:] < 1e-6).all()
+    assert (value.abs() <= 1.0).all()
 
 
 def test_masked_ce_loss_finite():
@@ -126,7 +155,7 @@ def test_masked_ce_loss_finite():
 
 def test_export_onnx_roundtrip(tmp_path):
     onnxruntime = pytest.importorskip("onnxruntime")
-    net = PolicyNet().eval()
+    net = PolicyValueNet().eval()
     path = tmp_path / "bot.onnx"
     export_onnx(net, str(path))
     import onnx
@@ -135,9 +164,13 @@ def test_export_onnx_roundtrip(tmp_path):
     onnx.checker.check_model(model)
     sess = onnxruntime.InferenceSession(str(path))
     board = chess.Board()
-    x = board_to_features(board)[None].astype(np.float32)
+    x = board_to_planes(board)[None].astype(np.float32)
     m = legal_mask(board)[None].astype(np.float32)
-    probs = sess.run(None, {"features": x, "mask": m})[0][0]
-    assert probs.shape == (POLICY_DIM,)
+    probs, value = sess.run(None, {"planes": x, "mask": m})
+    assert probs.shape == (1, POLICY_DIM)
+    assert value.shape == (1,)
+    # export is a single self-contained file — no external weights
+    assert not (tmp_path / "bot.onnx.data").exists()
+    probs = probs[0]
     assert probs.sum() == pytest.approx(1.0, abs=1e-4)
     assert probs[legal_mask(board) == 0].max() < 1e-6

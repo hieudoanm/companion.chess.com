@@ -1,0 +1,60 @@
+name: Train bots
+
+# Manual-trigger bot training on Apple Silicon runners (MPS).
+# Downloads the player's chess.com archive, trains the policy+value
+# CNN, and uploads the resulting ONNX as a workflow artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      player:
+        description: 'chess.com username (directory under data/players/)'
+        required: true
+        default: hikaru
+      sample:
+        description: 'reservoir sample size (0 = all positions)'
+        required: true
+        default: '400000'
+      epochs:
+        description: 'training epochs'
+        required: true
+        default: '4'
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    name: Train ${{ inputs.player }}
+    runs-on: macos-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Set up Python
+        run: uv python install 3.14
+
+      - name: Download game archive
+        run: uv run packages/pipelines/data/download.py --player "${{ inputs.player }}"
+
+      - name: Train bot
+        working-directory: packages/pipelines/python/chess-bot
+        run: |
+          uv sync
+          uv run chess-bot train \
+            --player "${{ inputs.player }}" \
+            --sample "${{ inputs.sample }}" \
+            --epochs "${{ inputs.epochs }}" \
+            --device mps \
+            --out "../chess-arena/models/${{ inputs.player }}/${{ inputs.player }}.onnx"
+
+      - name: Upload model
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-${{ inputs.player }}
+          path: packages/pipelines/python/chess-arena/models/${{ inputs.player }}/
+          retention-days: 30

@@ -105,3 +105,36 @@ def masked_policy(probs: np.ndarray, board: chess.Board) -> np.ndarray:
     out = np.where(legal, probs, 0.0)
     total = out.sum()
     return out / total if total > 0 else out
+
+
+# ---------------------------------------------------------------------------
+# Plane encoding for the CNN policy+value net — the v2 ONNX contract.
+# 26 channels × 8×8, row 0 = rank 8 (black's back rank), a1 = (7, 0).
+#   0-5    white P,N,B,R,Q,K      6-11  black P,N,B,R,Q,K
+#   12     side to move (1 = black)
+#   13-16  castling rights K,Q,k,q (constant planes)
+#   17-24  en-passant file one-hot (constant planes)
+#   25     fullmove number / 200 (constant plane)
+#
+# MUST stay byte-identical to chess_bot.features.board_to_planes.
+# ---------------------------------------------------------------------------
+
+N_PLANES = 26
+
+
+def board_to_planes(board: chess.Board) -> np.ndarray:
+    """Encode a position as a [26, 8, 8] float32 tensor."""
+    x = np.zeros((N_PLANES, 8, 8), dtype=np.float32)
+    for square, piece in board.piece_map().items():
+        rank, file = chess.square_rank(square), chess.square_file(square)
+        offset = 0 if piece.color else 6
+        x[offset + PIECE_ORDER.index(piece.piece_type), 7 - rank, file] = 1.0
+    if board.turn == chess.BLACK:
+        x[12] = 1.0
+    for i, bit in enumerate(CASTLE_MASKS):
+        if board.castling_rights & bit:
+            x[13 + i] = 1.0
+    if board.ep_square is not None:
+        x[17 + chess.square_file(board.ep_square)] = 1.0
+    x[25] = min(board.fullmove_number, 200) / 200.0
+    return x

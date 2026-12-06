@@ -15,8 +15,13 @@ from . import render as rend
 
 
 def cmd_match(args: argparse.Namespace) -> None:
-    policy_a = OnnxPolicy(args.model_a, name=args.name_a)
-    policy_b = OnnxPolicy(args.model_b, name=args.name_b)
+    search_kwargs = {
+        "search": args.search,
+        "policy_weight": args.policy_weight,
+        "value_weight": args.value_weight,
+    }
+    policy_a = OnnxPolicy(args.model_a, name=args.name_a, **search_kwargs)
+    policy_b = OnnxPolicy(args.model_b, name=args.name_b, **search_kwargs)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -152,6 +157,25 @@ def main() -> None:
         help="0 = greedy argmax; >0 samples softmax(log p / T)",
     )
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument(
+        "--search",
+        type=int,
+        default=1,
+        choices=[0, 1, 2],
+        help="policy+value lookahead: 0=pure mimic, 1=1-ply, 2=2-ply rollout",
+    )
+    p.add_argument(
+        "--policy-weight",
+        type=float,
+        default=0.3,
+        help="weight of log policy prob as search prior",
+    )
+    p.add_argument(
+        "--value-weight",
+        type=float,
+        default=1.0,
+        help="weight of the value head in search scoring",
+    )
     p.add_argument(
         "--out",
         type=Path,

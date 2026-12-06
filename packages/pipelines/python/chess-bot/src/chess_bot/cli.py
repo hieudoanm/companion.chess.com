@@ -52,6 +52,7 @@ def cmd_train(args: argparse.Namespace) -> None:
         batch_size=args.batch_size,
         device=args.device,
         seed=args.seed,
+        value_weight=args.value_weight,
     )
 
     out = Path(args.out)
@@ -77,7 +78,7 @@ def cmd_play(args: argparse.Namespace) -> None:
     games_path = Path(args.games) if args.games else default_games(args.player)
     agree = total = 0
     sampled = 0
-    for fen, uci in iter_positions(games_path, args.player):
+    for fen, uci, _ in iter_positions(games_path, args.player):
         if args.sample and sampled >= args.sample:
             break
         sampled += 1
@@ -119,6 +120,7 @@ def main() -> None:
         help="reservoir-sample N positions uniformly (0 = all)",
     )
     p_train.add_argument("--epochs", type=int, default=3)
+    p_train.add_argument("--value-weight", type=float, default=1.0)
     p_train.add_argument("--lr", type=float, default=1e-3)
     p_train.add_argument("--batch-size", type=int, default=256)
     p_train.add_argument("--val-frac", type=float, default=0.05)

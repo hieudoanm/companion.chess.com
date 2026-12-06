@@ -18,7 +18,12 @@ by `../chess-bot` `chess-bot train --out ../chess-arena/models/<user>/<user>.onn
 Each `.onnx` needs its sibling `.onnx.data` weights file alongside it.
 
 - Colours alternate each game (A is White on even games, Black on odd).
-- `--temperature T` samples moves from `softmax(log p / T)` instead of
+- `--search N` adds value-head lookahead on top of the policy:
+  `0` = pure mimic (policy argmax only), `1` = 1-ply (score each move by
+  `-V(child)`), `2` = 2-ply rollout (opponent replies with their top-1
+  policy move, then evaluate). Default `1`. The policy log-prob stays
+  in the score as a style prior (`--policy-weight`, `--value-weight`).
+- `--temperature T` samples moves from the score distribution instead of
   greedy argmax — raises variety, lowers peak strength.
 - `--max-plies N` caps game length (default 300 → draw).
 - `--gifs` also renders each game to `games/<series>/game-NN.gif`.
@@ -55,10 +60,13 @@ overlap, not tactics — expect high cp loss vs. real masters.
 
 ## Model contract
 
-Bots must be `chess-bot` ONNX exports: inputs `features [B,782]` +
-`mask [B,8192]`, output `probs [B,8192]`. `features.py` here is a copy of
-`../chess-bot/src/chess_bot/features.py` — the encoding is the wire
-format; keep them in sync (tests pin the dimensions).
+Bots must be `chess-bot` **v2** ONNX exports: inputs `planes [B,26,8,8]`
+
+- `mask [B,8192]`, outputs `probs [B,8192]` + `value [B]`. `features.py`
+  here is a copy of `../chess-bot/src/chess_bot/features.py` — the
+  encoding is the wire format; keep them in sync (tests pin the
+  dimensions). v1 models (782-dim `features`, probs-only) are
+  incompatible — retrain with the current chess-bot.
 
 ## Commands
 

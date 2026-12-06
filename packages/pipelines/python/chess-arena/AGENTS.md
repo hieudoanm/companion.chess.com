@@ -6,11 +6,13 @@ models. Inference-only — no torch dependency.
 ## Structure
 
 - `src/chess_arena/features.py` — **copy** of chess-bot's board/move
-  encoding (782-dim features, 8192-dim policy space). This is the wire
+  encoding (26×8×8 planes + 8192-dim policy space). This is the wire
   contract for `.onnx` bots — must stay in sync with
   `../chess-bot/src/chess_bot/features.py`
 - `src/chess_arena/policy.py` — `OnnxPolicy`: onnxruntime session,
-  `choose_move` (greedy argmax or temperature sampling)
+  `evaluate` (probs+value), `choose_move` (greedy argmax, temperature
+  sampling, or `--search` 1/2-ply value lookahead blended with a
+  policy-prior weight)
 - `src/chess_arena/game.py` — `play_game`: one game to mate/stalemate/
   move-limit draw, returns `chess.pgn.Game`
 - `src/chess_arena/render.py` — PGN → animated board GIF: `chess.svg`
