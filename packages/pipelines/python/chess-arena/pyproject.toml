@@ -22,4 +22,4 @@ build-backend = "hatchling.build"
 packages = ["src/chess_arena"]
 
 [dependency-groups]
-dev = ["pytest==8.4.2"]
+dev = ["pytest==9.0.3"]
