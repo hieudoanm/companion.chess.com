@@ -1,6 +1,6 @@
 [project]
 name = "chess-arena"
-version = "0.1.0"
+version = "0.0.1"
 description = "chess.com mimic-bot arena — pit two ONNX policy models against each other"
 readme = "README.md"
 requires-python = "==3.14.10"

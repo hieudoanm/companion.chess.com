@@ -83,10 +83,10 @@ country to balance (e.g. Firouzja under Asia via Iran, Giri under Russia).
 | Seed | 1960–1970                             | 1980                                | 1990                                    | 1990-2000                         |
 | ---- | ------------------------------------- | ----------------------------------- | --------------------------------------- | --------------------------------- |
 | 1    | [GarryKasparov][garrykasparov] (1963) | [LevonAronian][levonaronian] (1982) | [MagnusCarlsen][magnuscarlsen] (1990)   | [GMWSO][gmwso] (1993)             |
-| 2    | [TheVish][thevish] (1969)             | [Azerichess][azerichess] (1985)     | [FabianoCaruana][fabianocaruana] (1992) | [Firouzja2003][firouzja] (2003)   |
-| 3    | [Kramnik_Vladimir][kramnik] (1975)    | [Hikaru][hikaru] (1987)             | [LyonBeast][lyonbeast] (1991)           | [GHANDEEVAM2003][erigaisi] (2003) |
-| 4    | [VESELINTOPALOV359][topalov] (1975)   | [Grischuk][grischuk] (1983)         | [Chefshouse][dingliren] (1992)          | [AnishGiri][anishgiri] (1994)     |
-| Avg  | **2800.3**                            | **2819.0**                          | **2840.3**                              | **2806.3**                        |
+| 2    | [TheVish][thevish] (1969)             | [Grischuk][grischuk] (1983)         | [LyonBeast][lyonbeast] (1991)           | [AnishGiri][anishgiri] (1994)     |
+| 3    | [Kramnik_Vladimir][kramnik] (1975)    | [Azerichess][azerichess] (1985)     | [FabianoCaruana][fabianocaruana] (1992) | [Firouzja2003][firouzja] (2003)   |
+| 4    | [VESELINTOPALOV359][topalov] (1975)   | [Hikaru][hikaru] (1987)             | [Chefshouse][dingliren] (1992)          | [GHANDEEVAM2003][erigaisi] (2003) |
+| Avg  | **2825.3**                            | **2819.0**                          | **2840.3**                              | **2806.3**                        |
 
 ### Teams by Rating (Snake Draft)
 

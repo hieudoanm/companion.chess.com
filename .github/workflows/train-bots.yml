@@ -47,7 +47,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        player: [hikaru, magnuscarlsen, gmwso, fabianocaruana]
+        player:
+          - anishgiri
+          - chefshouse
+          - fabianocaruana
+          - gmwso
+          - hikaru
+          - levonaronian
+          - lyonbeast
+          - magnuscarlsen
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -139,7 +147,7 @@ jobs:
           echo "tournament: $MODELS"
           # shellcheck disable=SC2086
           uv run chess-arena tournament \
-            $(for m in $MODELS; do printf -- '--model %s ' "$m"; done) \
+            --model $MODELS \
             --games "${{ inputs.games }}" \
             --temperature "${{ inputs.temperature }}" \
             --out results/tournament
@@ -163,10 +171,11 @@ jobs:
           path = "results/tournament/standings.json"
           if os.path.exists(path):
               s = json.load(open(path))
-              print("| # | player | pts | W | D | L | games |")
-              print("|---|---|---|---|---|---|---|")
+              print("| # | player | pts | series (W-D-L) | W | D | L | games |")
+              print("|---|---|---|---|---|---|---|---|")
               for i, row in enumerate(s["standings"], 1):
-                  print(f"| {i} | {row['player']} | {row['points']} | {row['wins']} | {row['draws']} | {row['losses']} | {row['games']} |")
+                  series = f"{row['mw']}-{row['md']}-{row['ml']}"
+                  print(f"| {i} | {row['player']} | {row['points']} | {series} | {row['wins']} | {row['draws']} | {row['losses']} | {row['games']} |")
           print()
           for ev in sorted(glob.glob("evals/*-vs-*/summary.json")):
               matchup = ev.split("/")[1]

@@ -150,6 +150,8 @@ def cmd_tournament(args: argparse.Namespace) -> None:
         "value_weight": args.value_weight,
     }
     policies = [OnnxPolicy(m, **search_kwargs) for m in args.models]
+    if len(policies) < 2:
+        raise SystemExit("tournament needs at least 2 --model bots")
     names = [p.name for p in policies]
     if len(set(names)) != len(names):
         raise SystemExit("duplicate model names — pass unique files")
@@ -157,9 +159,19 @@ def cmd_tournament(args: argparse.Namespace) -> None:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # standings: points (win=1, draw=0.5), wins, games played
+    # standings: match points per series (series winner +2, tied +1 each),
+    # plus per-game W/D/L and series record for tiebreaks
     table = {
-        n: {"points": 0.0, "wins": 0, "draws": 0, "losses": 0, "games": 0}
+        n: {
+            "points": 0.0,
+            "mw": 0,
+            "md": 0,
+            "ml": 0,
+            "wins": 0,
+            "draws": 0,
+            "losses": 0,
+            "games": 0,
+        }
         for n in names
     }
     pair_results = []
@@ -190,39 +202,64 @@ def cmd_tournament(args: argparse.Namespace) -> None:
         )
         for name in (pa.name, pb.name):
             table[name]["games"] += summary["unique_games"]
+        # per-game points inside this series decide the match result
+        series_pts = {pa.name: 0.0, pb.name: 0.0}
         for g in summary["games_detail"]:
             w_name, b_name = g["white"], g["black"]
             if g["result"] == "1/2-1/2":
-                table[w_name]["points"] += 0.5
-                table[b_name]["points"] += 0.5
+                series_pts[w_name] += 0.5
+                series_pts[b_name] += 0.5
                 table[w_name]["draws"] += 1
                 table[b_name]["draws"] += 1
             elif g["result"] == "1-0":
-                table[w_name]["points"] += 1
+                series_pts[w_name] += 1
                 table[w_name]["wins"] += 1
                 table[b_name]["losses"] += 1
             else:
-                table[b_name]["points"] += 1
+                series_pts[b_name] += 1
                 table[b_name]["wins"] += 1
                 table[w_name]["losses"] += 1
+        # match points: series winner +2, loser +0, tied series +1 each
+        diff = series_pts[pa.name] - series_pts[pb.name]
+        if diff > 0:
+            table[pa.name]["points"] += 2
+            table[pa.name]["mw"] += 1
+            table[pb.name]["ml"] += 1
+        elif diff < 0:
+            table[pb.name]["points"] += 2
+            table[pb.name]["mw"] += 1
+            table[pa.name]["ml"] += 1
+        else:
+            table[pa.name]["points"] += 1
+            table[pb.name]["points"] += 1
+            table[pa.name]["md"] += 1
+            table[pb.name]["md"] += 1
+        print(
+            f"  series: {pa.name} {series_pts[pa.name]:.1f} - "
+            f"{series_pts[pb.name]:.1f} {pb.name}"
+            + (" (tied)" if diff == 0 else ""),
+            flush=True,
+        )
     ranked = sorted(
         table.items(),
-        key=lambda kv: (-kv[1]["points"], -kv[1]["wins"], kv[0]),
+        key=lambda kv: (-kv[1]["points"], -kv[1]["mw"], -kv[1]["wins"], kv[0]),
     )
     print("\n=== standings ===")
-    print(f"{'player':<20} {'pts':>5} {'W':>3} {'D':>3} {'L':>3} {'games':>5}")
+    print(
+        f"{'player':<20} {'pts':>4} {'series':>9} {'W':>3} {'D':>3} "
+        f"{'L':>3} {'games':>5}"
+    )
     for name, s in ranked:
         print(
-            f"{name:<20} {s['points']:>5.1f} {s['wins']:>3} "
+            f"{name:<20} {s['points']:>4.0f} "
+            f"{s['mw']}-{s['md']}-{s['ml']:>5} {s['wins']:>3} "
             f"{s['draws']:>3} {s['losses']:>3} {s['games']:>5}"
         )
     standings = {
         "models": names,
         "games_per_pair": args.games,
         "pairs": pair_results,
-        "standings": [
-            {"player": n, **s} for n, s in ranked
-        ],
+        "standings": [{"player": n, **s} for n, s in ranked],
     }
     (out_dir / "standings.json").write_text(json.dumps(standings, indent=2) + "\n")
     print(f"\nstandings + pair series -> {out_dir}")

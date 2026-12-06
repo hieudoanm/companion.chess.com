@@ -40,17 +40,23 @@ def load_positions(
     rng = random.Random(seed) if sample > 0 else None
     reservoir: list[tuple[str, str, float]] | None = [] if sample > 0 else None
     positions: list[tuple[str, str, float]] = []
+    stats: dict = {}
     seen = 0
     t0 = time.time()
     for pos in iter_positions(
-        pgn_path, player, limit=limit, time_control=time_control
+        pgn_path,
+        player,
+        limit=limit,
+        time_control=time_control,
+        stats=stats,
     ):
         seen += 1
         if seen % PROGRESS_EVERY == 0:
             kept = len(reservoir) if reservoir is not None else len(positions)
             print(
                 f"  … {seen:,} positions scanned, {kept:,} kept "
-                f"({time.time() - t0:.0f}s)",
+                f"({stats.get('games', 0):,} games, "
+                f"{time.time() - t0:.0f}s)",
                 file=sys.stderr,
                 flush=True,
             )
@@ -67,6 +73,13 @@ def load_positions(
         positions = reservoir
     if not positions:
         raise ValueError(f"no moves found for {player!r} in {pgn_path}")
+    print(
+        f"  games: {stats.get('used', 0):,} used / "
+        f"{stats.get('games', 0):,} scanned "
+        f"({time.time() - t0:.0f}s)",
+        file=sys.stderr,
+        flush=True,
+    )
     return positions
 
 

@@ -93,3 +93,10 @@ def test_iter_positions_black_moves_filtered(pgn):
     blitz = parse_time_controls("blitz")
     assert len(list(iter_positions(pgn, "Bob", time_control=blitz))) == 2
     assert len(list(iter_positions(pgn, "Bob"))) == 8
+
+
+def test_iter_positions_stats(pgn):
+    stats = {}
+    blitz = parse_time_controls("blitz")
+    list(iter_positions(pgn, "Alice", time_control=blitz, stats=stats))
+    assert stats == {"games": 4, "used": 1}

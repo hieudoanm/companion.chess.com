@@ -43,7 +43,7 @@ def time_control_class(tc: str) -> str:
 
 
 def parse_time_controls(value: str | None) -> set[str] | None:
-    """"blitz,rapid" -> {"blitz", "rapid"}; empty/None -> None (no filter)."""
+    """ "blitz,rapid" -> {"blitz", "rapid"}; empty/None -> None (no filter)."""
     if not value:
         return None
     classes = {c.strip().lower() for c in value.split(",") if c.strip()}
@@ -78,6 +78,7 @@ def iter_positions(
     player: str,
     limit: int = 0,
     time_control: set[str] | None = None,
+    stats: dict | None = None,
 ) -> Iterator[tuple[str, str, float]]:
     """Yield (fen, uci, score) per move the player made.
 
@@ -85,12 +86,15 @@ def iter_positions(
     +1.0 win, 0.0 draw, -1.0 loss — the value-head training target.
     Games without a result are skipped. ``time_control`` restricts to
     games whose TimeControl class is in the set (see ``TC_CLASSES``).
+    If ``stats`` is a dict it is updated with ``games`` (scanned) and
+    ``used`` (passed all filters) counts.
     """
     count = 0
     for game in iter_games(pgn_path):
+        if stats is not None:
+            stats["games"] = stats.get("games", 0) + 1
         if time_control is not None and (
-            time_control_class(game.headers.get("TimeControl", ""))
-            not in time_control
+            time_control_class(game.headers.get("TimeControl", "")) not in time_control
         ):
             continue
         color = player_color(game, player)
@@ -107,6 +111,8 @@ def iter_positions(
             board = game.board()
         except ValueError:
             continue
+        if stats is not None:
+            stats["used"] = stats.get("used", 0) + 1
         for move in game.mainline_moves():
             if board.turn == color:
                 score = result_w if board.turn == chess.WHITE else -result_w

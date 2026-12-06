@@ -1,6 +1,6 @@
 [project]
 name = "chess-bot-pipeline"
-version = "0.1.0"
+version = "0.0.1"
 description = "chess.com player-mimic bot — game archives to move-policy model exported as ONNX"
 readme = "README.md"
 requires-python = "==3.14.10"
