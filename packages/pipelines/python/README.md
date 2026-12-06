@@ -9,4 +9,5 @@ Makefile). See each project's `README.md`/`AGENTS.md`.
 | `chess-arena/` | pit two `chess-bot` ONNX exports against each other (`chess-arena`)             |
 
 `chess-arena` is inference-only (no torch) and consumes the ONNX contract
-`chess-bot` exports: `features [B,782]` + `mask [B,8192]` → `probs [B,8192]`.
+`chess-bot` exports (v2): `planes [B,26,8,8]` + `mask [B,8192]` →
+`probs [B,8192]` + `value [B]`.

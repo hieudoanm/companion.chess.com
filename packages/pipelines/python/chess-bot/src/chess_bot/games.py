@@ -73,23 +73,19 @@ def iter_games(pgn_path: str | Path) -> Iterator[chess.pgn.Game]:
             yield game
 
 
-def iter_positions(
+def iter_position_groups(
     pgn_path: str | Path,
     player: str,
-    limit: int = 0,
     time_control: set[str] | None = None,
     stats: dict | None = None,
-) -> Iterator[tuple[str, str, float]]:
-    """Yield (fen, uci, score) per move the player made.
+) -> Iterator[tuple[int, list[tuple[str, str, float, int]], list[str]]]:
+    """Yield ``(game_index, positions, uci_moves)`` per used game.
 
-    ``score`` is the game result for the side to move at that position:
-    +1.0 win, 0.0 draw, -1.0 loss — the value-head training target.
-    Games without a result are skipped. ``time_control`` restricts to
-    games whose TimeControl class is in the set (see ``TC_CLASSES``).
-    If ``stats`` is a dict it is updated with ``games`` (scanned) and
-    ``used`` (passed all filters) counts.
+    ``positions`` are ``(fen, uci, score, ply)`` — ``ply`` is the 0-based
+    ply index in the full game (both sides). ``uci_moves`` is the full
+    mainline UCI list, needed by opening-sequence baselines.
     """
-    count = 0
+    gid = 0
     for game in iter_games(pgn_path):
         if stats is not None:
             stats["games"] = stats.get("games", 0) + 1
@@ -111,13 +107,43 @@ def iter_positions(
             board = game.board()
         except ValueError:
             continue
+        moves = list(game.mainline_moves())
+        if not moves:
+            continue
         if stats is not None:
             stats["used"] = stats.get("used", 0) + 1
-        for move in game.mainline_moves():
+        positions: list[tuple[str, str, float, int]] = []
+        for ply, move in enumerate(moves):
             if board.turn == color:
                 score = result_w if board.turn == chess.WHITE else -result_w
-                yield board.fen(), move.uci(), score
-                count += 1
-                if limit and count >= limit:
-                    return
+                positions.append((board.fen(), move.uci(), score, ply))
             board.push(move)
+        gid += 1
+        yield gid, positions, [m.uci() for m in moves]
+
+
+def iter_positions(
+    pgn_path: str | Path,
+    player: str,
+    limit: int = 0,
+    time_control: set[str] | None = None,
+    stats: dict | None = None,
+) -> Iterator[tuple[str, str, float]]:
+    """Yield (fen, uci, score) per move the player made.
+
+    ``score`` is the game result for the side to move at that position:
+    +1.0 win, 0.0 draw, -1.0 loss — the value-head training target.
+    Games without a result are skipped. ``time_control`` restricts to
+    games whose TimeControl class is in the set (see ``TC_CLASSES``).
+    If ``stats`` is a dict it is updated with ``games`` (scanned) and
+    ``used`` (passed all filters) counts.
+    """
+    count = 0
+    for _gid, positions, _ucis in iter_position_groups(
+        pgn_path, player, time_control=time_control, stats=stats
+    ):
+        for fen, uci, score, _ply in positions:
+            yield fen, uci, score
+            count += 1
+            if limit and count >= limit:
+                return

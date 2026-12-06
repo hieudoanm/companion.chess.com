@@ -15,7 +15,7 @@ from .features import (
     move_to_index,
     POLICY_DIM,
 )
-from .games import iter_positions
+from .games import iter_position_groups
 
 
 PROGRESS_EVERY = 50_000
@@ -28,49 +28,61 @@ def load_positions(
     sample: int = 0,
     seed: int = 0,
     time_control: set[str] | None = None,
-) -> list[tuple[str, str, float]]:
+    with_game_ids: bool = False,
+):
     """Load (fen, uci, score) positions; ``sample`` reservoir-samples N uniformly.
 
     ``score`` is the game result for the side to move (+1/-1/0) — the
     value-head target. Prints a heartbeat to stderr every
     ``PROGRESS_EVERY`` positions so long PGN parses don't look stuck.
+    With ``with_game_ids=True`` returns ``(positions, game_ids)`` — the
+    id of the source game per position, for leakage-free splitting.
     """
     import random
 
     rng = random.Random(seed) if sample > 0 else None
-    reservoir: list[tuple[str, str, float]] | None = [] if sample > 0 else None
+    reservoir: list[tuple[tuple[str, str, float], int]] | None = (
+        [] if sample > 0 else None
+    )
     positions: list[tuple[str, str, float]] = []
+    gids: list[int] = []
     stats: dict = {}
     seen = 0
     t0 = time.time()
-    for pos in iter_positions(
-        pgn_path,
-        player,
-        limit=limit,
-        time_control=time_control,
-        stats=stats,
+    for gid, game_positions, _ucis in iter_position_groups(
+        pgn_path, player, time_control=time_control, stats=stats
     ):
-        seen += 1
-        if seen % PROGRESS_EVERY == 0:
-            kept = len(reservoir) if reservoir is not None else len(positions)
-            print(
-                f"  … {seen:,} positions scanned, {kept:,} kept "
-                f"({stats.get('games', 0):,} games, "
-                f"{time.time() - t0:.0f}s)",
-                file=sys.stderr,
-                flush=True,
-            )
-        if reservoir is not None:
-            if len(reservoir) < sample:
-                reservoir.append(pos)
+        for pos in game_positions:
+            fen, uci, score, _ply = pos
+            item = (fen, uci, score)
+            seen += 1
+            if limit and seen > limit:
+                break
+            if seen % PROGRESS_EVERY == 0:
+                kept = len(reservoir) if reservoir is not None else len(positions)
+                print(
+                    f"  … {seen:,} positions scanned, {kept:,} kept "
+                    f"({stats.get('games', 0):,} games, "
+                    f"{time.time() - t0:.0f}s)",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            if reservoir is not None:
+                if len(reservoir) < sample:
+                    reservoir.append((item, gid))
+                else:
+                    j = rng.randrange(seen)
+                    if j < sample:
+                        reservoir[j] = (item, gid)
             else:
-                j = rng.randrange(seen)
-                if j < sample:
-                    reservoir[j] = pos
-        else:
-            positions.append(pos)
+                positions.append(item)
+                gids.append(gid)
+        if limit and seen >= limit:
+            break
     if reservoir is not None:
-        positions = reservoir
+        pairs = reservoir
+        positions = [p for p, _g in pairs]
+        gids = [g for _p, g in pairs]
     if not positions:
         raise ValueError(f"no moves found for {player!r} in {pgn_path}")
     print(
@@ -80,6 +92,8 @@ def load_positions(
         file=sys.stderr,
         flush=True,
     )
+    if with_game_ids:
+        return positions, gids
     return positions
 
 
@@ -124,4 +138,25 @@ def random_split(
     val_idx, train_idx = order[:n_val], order[n_val:]
     train = [positions[i] for i in train_idx]
     val = [positions[i] for i in val_idx]
+    return MoveDataset(train), MoveDataset(val)
+
+
+def game_split(
+    positions: list[tuple[str, str, float]],
+    game_ids: list[int],
+    val_frac: float,
+    seed: int = 0,
+) -> tuple[MoveDataset, MoveDataset]:
+    """Split by whole games — no position of a game leaks across sides."""
+    gids = np.array(game_ids)
+    unique = np.unique(gids)
+    rng = np.random.default_rng(seed)
+    rng.shuffle(unique)
+    n_val_games = max(1, int(round(len(unique) * val_frac)))
+    val_gids = set(unique[:n_val_games].tolist())
+    val_mask = np.array([g in val_gids for g in gids])
+    train = [p for p, m in zip(positions, val_mask) if not m]
+    val = [p for p, m in zip(positions, val_mask) if m]
+    if not train or not val:
+        raise ValueError("game_split produced an empty side — more games needed")
     return MoveDataset(train), MoveDataset(val)

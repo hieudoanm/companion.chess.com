@@ -3,21 +3,30 @@
 from __future__ import annotations
 
 import argparse
+import json
+import random
+import shutil
+from collections import Counter
 from pathlib import Path
 
 import chess
+import numpy as np
 import torch
 
+from . import baseline as bl
 from . import dataset as ds
 from . import model as mdl
 from .games import (
     TC_CLASSES,
     iter_games,
+    iter_position_groups,
     iter_positions,
     parse_time_controls,
+    player_color,
     time_control_class,
 )
 from .inference import OnnxPolicy
+from .features import legal_mask, move_to_index
 
 DEFAULT_DATA = Path(__file__).resolve().parents[4] / "data" / "players"
 
@@ -31,38 +40,85 @@ def cmd_stats(args: argparse.Namespace) -> None:
     tcs = parse_time_controls(args.time_control)
     n_games = 0
     results = {"1-0": 0, "0-1": 0, "1/2-1/2": 0}
+    colors: Counter = Counter()
     for game in iter_games(games_path):
         if tcs is not None and (
             time_control_class(game.headers.get("TimeControl", "")) not in tcs
         ):
             continue
+        color = player_color(game, args.player)
+        if color is None:
+            continue
         n_games += 1
         result = game.headers.get("Result", "")
         if result in results:
             results[result] += 1
-    positions = list(
-        iter_positions(games_path, args.player, limit=args.limit, time_control=tcs)
-    )
+        colors["white" if color == chess.WHITE else "black"] += 1
+
+    positions = 0
+    unique_fens: set[str] = set()
+    unique_moves: set[str] = set()
+    move_counts: Counter = Counter()
+    plies: list[int] = []
+    for _gid, game_positions, ucis in iter_position_groups(
+        games_path, args.player, time_control=tcs
+    ):
+        plies.append(len(ucis))
+        for fen, uci, _score, _ply in game_positions:
+            positions += 1
+            unique_fens.add(fen.rsplit(" ", 2)[0])
+            unique_moves.add(uci)
+            move_counts[uci] += 1
+            if args.limit and positions >= args.limit:
+                break
+        if args.limit and positions >= args.limit:
+            break
+
     scope = f" [{args.time_control}]" if args.time_control else ""
-    print(f"{args.player}{scope}: {n_games} games, {len(positions)} moves")
+    print(f"{args.player}{scope}: {n_games} games, {positions:,} moves")
     print(f"  record: {results}")
+    print(f"  colours: {dict(colors)}")
+    if plies:
+        print(
+            f"  game length: mean {np.mean(plies):.0f} plies "
+            f"(min {min(plies)}, max {max(plies)})"
+        )
+    print(
+        f"  unique positions: {len(unique_fens):,}  "
+        f"unique moves: {len(unique_moves):,}"
+    )
+    print("  top moves: " + ", ".join(f"{m}×{c}" for m, c in move_counts.most_common(10)))
 
 
 def cmd_train(args: argparse.Namespace) -> None:
     games_path = Path(args.games) if args.games else default_games(args.player)
-    positions = ds.load_positions(
+    positions, gids = ds.load_positions(
         str(games_path),
         args.player,
         limit=args.limit,
         sample=args.sample,
         time_control=parse_time_controls(args.time_control),
+        with_game_ids=True,
     )
     print(f"{len(positions)} training positions from {games_path}")
 
-    train_set, val_set = ds.random_split(
-        positions, val_frac=args.val_frac, seed=args.seed
+    train_set, val_set = ds.game_split(
+        positions, gids, val_frac=args.val_frac, seed=args.seed
     )
-    net, history = mdl.train_model(
+    print(
+        f"split by game: {len(train_set)} train / {len(val_set)} val positions "
+        f"({len(set(gids))} games, no leakage)"
+    )
+
+    init_state = None
+    if args.resume:
+        init_state = torch.load(args.resume, map_location="cpu", weights_only=True)
+        saved_arch = init_state.get("arch")
+        if saved_arch and saved_arch != args.arch:
+            print(f"checkpoint arch={saved_arch}, overriding --arch {args.arch}")
+            args.arch = saved_arch
+        print(f"resuming from {args.resume} (epoch {init_state['epoch']})")
+    net, history, ckpt = mdl.train_model(
         train_set,
         val_set,
         epochs=args.epochs,
@@ -71,14 +127,33 @@ def cmd_train(args: argparse.Namespace) -> None:
         device=args.device,
         seed=args.seed,
         value_weight=args.value_weight,
+        arch=args.arch,
+        scheduler=args.scheduler,
+        patience=args.patience,
+        init_state=init_state,
+    )
+    ckpt["config"] = {
+        k: v for k, v in vars(args).items() if k not in ("func",)
+    }
+
+    device = next(net.parameters()).device.type
+    metrics = mdl.evaluate_model(net, val_set, device=device)
+    print(
+        f"val top-1={metrics['top1']:.4f} top-3={metrics['top3']:.4f} "
+        f"top-5={metrics['top5']:.4f} ce={metrics['ce']:.4f} (n={metrics['n']:,})"
     )
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     pt_path = out.with_suffix(".pt")
-    torch.save(net.state_dict(), pt_path)
+    torch.save(ckpt, pt_path)
     mdl.export_onnx(net, str(out))
-    print(f"saved {pt_path} and {out}")
+    train_json = out.with_suffix(".train.json")
+    train_json.write_text(
+        json.dumps({"config": ckpt["config"], "history": history,
+                    "val_metrics": metrics}, indent=2) + "\n"
+    )
+    print(f"saved {pt_path}, {out}, {train_json}")
     final = history[-1]
     print(f"final val_acc={final['val_acc']:.4f} val_loss={final['val_loss']:.4f}")
 
@@ -91,10 +166,12 @@ def cmd_predict(args: argparse.Namespace) -> None:
 
 
 def cmd_play(args: argparse.Namespace) -> None:
-    """Replay the player's games; report top-1 agreement with their moves."""
+    """Replay the player's games; report top-k agreement + move NLL."""
     policy = OnnxPolicy(args.model)
     games_path = Path(args.games) if args.games else default_games(args.player)
-    agree = total = 0
+    hits = np.zeros(5, dtype=np.int64)
+    nll_sum = 0.0
+    total = 0
     sampled = 0
     for fen, uci, _ in iter_positions(
         games_path,
@@ -106,14 +183,115 @@ def cmd_play(args: argparse.Namespace) -> None:
         sampled += 1
         board = chess.Board(fen)
         actual = chess.Move.from_uci(uci)
-        top = policy.top_moves(board, k=1)
+        idx = move_to_index(actual)
+        if idx is None or actual not in board.legal_moves:
+            continue
+        probs = policy.probs(board)
+        legal_idx = np.flatnonzero(legal_mask(board).astype(bool))
+        p_actual = float(probs[idx])
+        order = legal_idx[np.argsort(-probs[legal_idx])]
+        rank = int(np.flatnonzero(order == idx)[0]) + 1
         total += 1
-        if top and top[0][0] == actual:
-            agree += 1
+        nll_sum += -np.log(max(p_actual, 1e-12))
+        for k in range(5):
+            if rank <= k + 1:
+                hits[k] += 1
+    if total == 0:
+        print(f"{args.player}: no positions evaluated")
+        return
     print(
-        f"{args.player}: bot matched {agree}/{total} moves "
-        f"({agree / max(total, 1):.1%} top-1 agreement)"
+        f"{args.player}: {total:,} moves | "
+        f"top-1 {hits[0] / total:.1%}  top-3 {hits[2] / total:.1%}  "
+        f"top-5 {hits[4] / total:.1%}  mean_nll {nll_sum / total:.3f}"
     )
+
+
+def _sample_groups(
+    games_path: Path, player: str, max_games: int, seed: int, tcs
+) -> list:
+    """Reservoir-sample whole game groups (keeps positions+uci lists)."""
+    rng = random.Random(seed)
+    reservoir: list = []
+    seen = 0
+    for group in iter_position_groups(games_path, player, time_control=tcs):
+        seen += 1
+        if max_games <= 0 or len(reservoir) < max_games:
+            reservoir.append(group)
+        else:
+            j = rng.randrange(seen)
+            if j < max_games:
+                reservoir[j] = group
+    return reservoir
+
+
+def _split_groups(groups: list, val_frac: float, seed: int):
+    gids = sorted({g[0] for g in groups})
+    rng = random.Random(seed)
+    rng.shuffle(gids)
+    n_val = max(1, int(round(len(gids) * val_frac)))
+    val_gids = set(gids[:n_val])
+    train = [g for g in groups if g[0] not in val_gids]
+    test = [g for g in groups if g[0] in val_gids]
+    return train, test
+
+
+def cmd_baseline(args: argparse.Namespace) -> None:
+    """Score statistical baselines on held-out games."""
+    games_path = Path(args.games) if args.games else default_games(args.player)
+    groups = _sample_groups(
+        games_path, args.player, args.max_games, args.seed,
+        parse_time_controls(args.time_control),
+    )
+    if not groups:
+        raise SystemExit(f"no games found for {args.player!r} in {games_path}")
+    train_groups, test_groups = _split_groups(groups, args.val_frac, args.seed)
+    models = [bl.GlobalMove(), bl.ExactPosition(), bl.OpeningBook()]
+    for m in models:
+        m.fit(train_groups)
+    rows = bl.evaluate_baselines(models, test_groups)
+    print(
+        f"{args.player}: {len(train_groups)} train / {len(test_groups)} test games"
+    )
+    print(f"  {'model':<16} {'coverage':>8} {'top1':>8}")
+    for r in rows:
+        print(f"  {r['model']:<16} {r['coverage']:>8.1%} {r['top1']:>8.1%}")
+
+
+def cmd_analyze(args: argparse.Namespace) -> None:
+    """Stockfish-eval the player's historical moves (cp loss by phase/state)."""
+    import chess.engine
+
+    from . import analyze as az
+
+    engine_path = shutil.which("stockfish") or args.engine
+    if not engine_path:
+        raise SystemExit("stockfish not found on PATH (or --engine)")
+    games_path = Path(args.games) if args.games else default_games(args.player)
+    engine = chess.engine.SimpleEngine.popen_uci(engine_path)
+    try:
+        report = az.analyze_games(
+            games_path,
+            args.player,
+            engine,
+            depth=args.depth,
+            max_positions=args.sample,
+            time_control=parse_time_controls(args.time_control),
+        )
+    finally:
+        engine.quit()
+    az.print_report(report)
+    if args.out:
+        Path(args.out).write_text(json.dumps(report, indent=2) + "\n")
+        print(f"wrote {args.out}")
+
+
+def cmd_report(args: argparse.Namespace) -> None:
+    """Plot train/val curves from a *.train.json metrics file."""
+    from . import report as rp
+
+    written = rp.plot_history(args.train_json, args.out)
+    for p in written:
+        print(f"wrote {p}")
 
 
 def main() -> None:
@@ -156,6 +334,22 @@ def main() -> None:
     p_train.add_argument("--val-frac", type=float, default=0.05)
     p_train.add_argument("--seed", type=int, default=0)
     p_train.add_argument("--device", default="cpu")
+    p_train.add_argument(
+        "--arch", choices=["cnn", "resnet"], default="cnn",
+        help="policy network architecture",
+    )
+    p_train.add_argument(
+        "--scheduler", choices=["cosine", "plateau", "none"], default="cosine",
+        help="LR schedule (cosine steps per-batch; plateau per-epoch)",
+    )
+    p_train.add_argument(
+        "--patience", type=int, default=0,
+        help="early-stop epochs without val_loss improvement (0 = off)",
+    )
+    p_train.add_argument(
+        "--resume", default=None,
+        help="checkpoint .pt from a previous train run to continue",
+    )
     p_train.add_argument("--out", default="bot.onnx")
     p_train.set_defaults(func=cmd_train)
 
@@ -172,6 +366,35 @@ def main() -> None:
         "--sample", type=int, default=0, help="max positions (0 = all)"
     )
     p_play.set_defaults(func=cmd_play)
+
+    p_base = sub.add_parser(
+        "baseline", help="score statistical baselines on held-out games"
+    )
+    add_player(p_base)
+    p_base.add_argument(
+        "--max-games", type=int, default=5000,
+        help="reservoir-sample at most N games (0 = all)",
+    )
+    p_base.add_argument("--val-frac", type=float, default=0.1)
+    p_base.add_argument("--seed", type=int, default=0)
+    p_base.set_defaults(func=cmd_baseline)
+
+    p_an = sub.add_parser(
+        "analyze", help="Stockfish-eval the player's historical moves"
+    )
+    add_player(p_an)
+    p_an.add_argument("--depth", type=int, default=12)
+    p_an.add_argument(
+        "--sample", type=int, default=0, help="max positions (0 = all)"
+    )
+    p_an.add_argument("--engine", default=None, help="stockfish binary path")
+    p_an.add_argument("--out", default=None, help="write JSON report here")
+    p_an.set_defaults(func=cmd_analyze)
+
+    p_rep = sub.add_parser("report", help="plot curves from *.train.json")
+    p_rep.add_argument("--train-json", required=True)
+    p_rep.add_argument("--out", default=".")
+    p_rep.set_defaults(func=cmd_report)
 
     args = parser.parse_args()
     args.func(args)

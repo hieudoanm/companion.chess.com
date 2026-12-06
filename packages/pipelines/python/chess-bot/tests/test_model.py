@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import torch
 
-from chess_bot.dataset import MoveDataset, random_split
+from chess_bot.dataset import MoveDataset, game_split, random_split
 from chess_bot.features import (
     N_PLANES,
     board_to_planes,
@@ -13,6 +13,8 @@ from chess_bot.games import iter_games, iter_positions, player_color
 from chess_bot.model import (
     POLICY_DIM,
     PolicyValueNet,
+    ResNetPolicyValueNet,
+    evaluate_model,
     export_onnx,
     masked_ce_loss,
 )
@@ -129,6 +131,41 @@ def test_random_split_covers_all():
     train, val = random_split(positions, val_frac=0.1, seed=0)
     assert len(train) + len(val) == 50
     assert len(val) == 5
+
+
+def test_game_split_no_leakage():
+    # 10 games x 4 positions each; gids 0-9
+    positions = [("fen", "e2e4", 1.0)] * 40
+    gids = [g for g in range(10) for _ in range(4)]
+    train, val = game_split(positions, gids, val_frac=0.2, seed=0)
+    assert len(train) + len(val) == 40
+    # 2 of 10 games held out -> 8 positions
+    assert len(train.positions) == 32
+    assert len(val.positions) == 8
+
+
+def test_resnet_shapes():
+    net = ResNetPolicyValueNet()
+    x = torch.randn(2, N_PLANES, 8, 8)
+    mask = torch.zeros(2, POLICY_DIM)
+    mask[:, :10] = 1.0
+    probs, value = net(x, mask)
+    assert probs.shape == (2, POLICY_DIM)
+    assert value.shape == (2,)
+    assert torch.allclose(probs.sum(dim=-1), torch.ones(2), atol=1e-5)
+
+
+def test_evaluate_model_metrics(tmp_path):
+    pgn = tmp_path / "g.pgn"
+    pgn.write_text(PGN)
+    positions = list(iter_positions(pgn, "Alice"))
+    ds = MoveDataset(positions)
+    metrics = evaluate_model(PolicyValueNet(), ds, device="cpu", batch_size=8)
+    assert metrics["n"] == len(positions)
+    for key in ("top1", "top3", "top5", "ce"):
+        assert key in metrics
+    assert 0.0 <= metrics["top1"] <= metrics["top3"] <= metrics["top5"] <= 1.0
+    assert metrics["ce"] > 0
 
 
 def test_policy_value_net_shapes():

@@ -5,3 +5,4 @@ __pycache__/
 *.onnx
 *.pt
 features.csv
+*.train.json
