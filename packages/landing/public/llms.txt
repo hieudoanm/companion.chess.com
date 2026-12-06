@@ -1,4 +1,4 @@
-# companion.chess.com
+# Chess.com Companion
 
 > A personal chess hub — live stats, rivalries, and records against titled players, scraped from public chess.com data and served as a static site. Plus Chess Unlocked, a browser extension that unlocks Chess.com premium features via Lichess.
 

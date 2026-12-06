@@ -1,0 +1,68 @@
+# chess-arena
+
+`chess-arena` uv project: pit two chess-bot ONNX models against each
+other over a series of games.
+
+## Usage
+
+```bash
+uv sync
+uv run chess-arena match \
+    --model-a models/hikaru/hikaru.onnx \
+    --model-b models/magnuscarlsen/magnuscarlsen.onnx \
+    --games 40
+```
+
+Trained bots live in `models/<username>/` (gitignored artifacts, produced
+by `../chess-bot` `chess-bot train --out ../chess-arena/models/<user>/<user>.onnx`).
+Each `.onnx` needs its sibling `.onnx.data` weights file alongside it.
+
+- Colours alternate each game (A is White on even games, Black on odd).
+- `--temperature T` samples moves from `softmax(log p / T)` instead of
+  greedy argmax — raises variety, lowers peak strength.
+- `--max-plies N` caps game length (default 300 → draw).
+- `--gifs` also renders each game to `games/<series>/game-NN.gif`.
+- Each game is written as PGN plus a `series.json` summary under
+  `results/<a>-vs-<b>-<timestamp>/`.
+
+## Rendering replays
+
+```bash
+# one PGN -> one GIF
+uv run chess-arena render --pgn game-01.pgn --out game-01.gif
+
+# a whole results/ series -> games/<series-name>/game-NN.gif
+uv run chess-arena render --dir results/hikaru-vs-magnuscarlsen-20261206-180128
+```
+
+GIFs are one frame per ply (startpos + every move, last move
+highlighted), `--size` px (default 400), `--delay` ms per ply
+(default 700). Requires `rsvg-convert` on PATH (already used for this
+repo's asset pipeline). `games/` and `results/` are gitignored.
+
+## Evaluating games
+
+```bash
+# Stockfish (UCI) scores every position; per-move centipawn loss
+uv run chess-arena eval --dir results/hikaru-vs-magnuscarlsen-20261206-180128
+uv run chess-arena eval --pgn game-01.pgn --depth 15
+```
+
+Writes `evals/<series>/game-NN.json` (per-move eval, best move, loss)
+plus `summary.json` (per-player moves / mistakes / blunders / avg loss).
+Requires `stockfish` on PATH (or `--engine`). Mimic bots optimise style
+overlap, not tactics — expect high cp loss vs. real masters.
+
+## Model contract
+
+Bots must be `chess-bot` ONNX exports: inputs `features [B,782]` +
+`mask [B,8192]`, output `probs [B,8192]`. `features.py` here is a copy of
+`../chess-bot/src/chess_bot/features.py` — the encoding is the wire
+format; keep them in sync (tests pin the dimensions).
+
+## Commands
+
+```bash
+uv run pytest -q
+uv run chess-arena match --model-a A.onnx --model-b B.onnx --games 40
+```

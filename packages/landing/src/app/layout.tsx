@@ -31,8 +31,8 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL('https://hieudoanm.github.io/companion.chess.com/'),
   title: {
-    default: 'companion.chess.com — personal chess stats & mini-apps',
-    template: '%s — companion.chess.com',
+    default: 'Chess.com Companion — personal chess stats & mini-apps',
+    template: '%s — Chess.com Companion',
   },
   description: DESCRIPTION,
   keywords: [
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
   authors: [{ name: 'Hieu Doan', url: PROFILE }],
   category: 'personal',
   openGraph: {
-    siteName: 'companion.chess.com',
+    siteName: 'Chess.com Companion',
     type: 'website',
-    title: 'companion.chess.com — personal chess stats & mini-apps',
+    title: 'Chess.com Companion — personal chess stats & mini-apps',
     description: DESCRIPTION,
     url: 'https://hieudoanm.github.io/companion.chess.com/',
     images: ['/og.png'],
@@ -68,7 +68,7 @@ const JSON_LD = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'companion.chess.com',
+      name: 'Chess.com Companion',
       url: 'https://hieudoanm.github.io/companion.chess.com/',
       description: DESCRIPTION,
     },
@@ -110,14 +110,14 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
       <Navbar
-        name="companion.chess.com"
+        name="Chess.com Companion"
         logoSrc={LOGO}
         links={NAV_LINKS}
         githubUrl={GITHUB}
       />
       {children}
       <Footer
-        name="companion.chess.com"
+        name="Chess.com Companion"
         tagline="Personal chess stats · MIT licensed"
         githubUrl={GITHUB}
       />

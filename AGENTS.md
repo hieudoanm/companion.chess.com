@@ -20,6 +20,11 @@ chess.com/
 │   │   ├── mars/posts/           # executable .mars notebooks (Python, stdlib only)
 │   │   └── public/               # favicon, logo, og.png, robots/humans/llms.txt
 │   └── extensions/browsers/       # Chess Unlocked (Vite + TypeScript, MV2 + MV3)
+│   └── pipelines/                 # Python data/model pipelines (uv projects)
+│       ├── data/                  # download.py — chess.com archive fetcher by username
+│       └── python/                # uv projects (src layout, pytest, Makefile)
+│           ├── chess-bot/         # player archives → policy model → ONNX bot
+│           └── chess-arena/       # ONNX-vs-ONNX match series (inference-only)
 ├── crates/                        # Rust workspace — chess.com Wrapped analysis
 │   ├── chess-com-core/            # I/O-free lib: archive JSON → WrappedReport
 │   ├── chess-com-cli/             # `chess-com` binary (analyze/json/report/export/doctor)

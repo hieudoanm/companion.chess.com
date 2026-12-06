@@ -1,0 +1,143 @@
+import chess
+import numpy as np
+import pytest
+import torch
+
+from chess_bot.dataset import MoveDataset, random_split
+from chess_bot.features import board_to_features, legal_mask
+from chess_bot.games import iter_games, iter_positions, player_color
+from chess_bot.model import (
+    POLICY_DIM,
+    PolicyNet,
+    export_onnx,
+    masked_ce_loss,
+)
+
+PGN = """[Event "Test"]
+[Site "https://www.chess.com"]
+[Date "2024.01.01"]
+[White "Alice"]
+[Black "Bob"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. c4 c6 12. Nc3 Bb7 13. Bg5 b4 14. Nb1 h6 15. Bh4 Re8 16. Qc2 exd4 17. Nxd4 Nf8 18. Rac1 Ng6 19. Bxg6 fxg6 20. Qd3 Nh5 21. Qh7+ Kf8 22. Ng5 Qf6 23. Qxh6+ Kg8 24. Nf7 Qxf7 25. Qh7+ Kf8 26. Nh6 Qg7 27. Nf7 Qxf7 28. Qh8+ Ke7 29. Qg7+ Kd8 30. Qxf7+ Kc8 31. Qf8+ Kb7 32. Qf5+ Kc7 33. Qf7+ Kd8 34. Qf8+ Kc7 35. Qf5+ Kc8 36. Qf7 1-0
+
+[Event "Test2"]
+[White "Bob"]
+[Black "Alice"]
+[Result "0-1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Nxc3 9. bxc3 Bxc3 10. Qb3 Bxa1 11. Bxf7+ Kf8 12. Bg5 Ne7 13. Ne5 Bxd4 14. h4 h6 15. Bh4 Kg8 16. Bxe7 Qxe7 17. Qxb7 Bd5 18. Nf7 Rf8 19. Nh6+ Kg7 20. Qg7+ Rxg7 21. hxg7 Kxg7 22. Re1 Qd7 23. Re7+ Kf6 24. Rxf7+ Kg6 25. f4 Qd3 26. Re7 Qxd1+ 27. Kf2 Qd5 28. Re6+ Kf5 29. g4+ Kxg4 30. Re5 Qd2+ 31. Kg1 Qe1+ 32. Kh2 Qxf2+ 33. Kg1 Qg2# 0-1
+"""
+
+
+def test_player_color_match(tmp_path):
+    pgn = tmp_path / "g.pgn"
+    pgn.write_text(PGN)
+    games = list(iter_games(pgn))
+    assert player_color(games[0], "alice") == chess.WHITE
+    assert player_color(games[1], "BOB") == chess.WHITE  # Bob is White in game 2
+    assert player_color(games[1], "alice") == chess.BLACK
+    assert player_color(games[0], "carol") is None
+
+
+def test_iter_positions_filters_player(tmp_path):
+    pgn = tmp_path / "g.pgn"
+    pgn.write_text(PGN)
+    positions = list(iter_positions(pgn, "Alice", limit=10))
+    assert len(positions) == 10
+    for fen, uci in positions:
+        board = chess.Board(fen)
+        # every yielded move must be legal for the side to move
+        assert chess.Move.from_uci(uci) in board.legal_moves
+
+
+VARIANT_PGN = """[Event "960"]
+[Site "Chess.com"]
+[Date "2024.01.01"]
+[White "Alice"]
+[Black "Bob"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 +0+0"]
+
+1. e4 e5 2. Nf3 Nc6 1-0
+
+[Event "Normal"]
+[Site "Chess.com"]
+[Date "2024.01.01"]
+[White "Alice"]
+[Black "Bob"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 1-0
+"""
+
+
+def test_iter_positions_skips_variant_games(tmp_path):
+    pgn = tmp_path / "g.pgn"
+    pgn.write_text(VARIANT_PGN)
+    positions = list(iter_positions(pgn, "Alice"))
+    # only the normal game's moves survive (e4, Nf3)
+    assert len(positions) == 2
+    for fen, _ in positions:
+        chess.Board(fen)  # must all be parseable
+
+
+def test_move_dataset_item_shapes(tmp_path):
+    pgn = tmp_path / "g.pgn"
+    pgn.write_text(PGN)
+    positions = list(iter_positions(pgn, "Alice"))[:20]
+    ds = MoveDataset(positions)
+    x, y, mask = ds[0]
+    assert x.shape == (782,)
+    assert mask.shape == (POLICY_DIM,)
+    assert 0 <= int(y) < POLICY_DIM
+
+
+def test_random_split_covers_all():
+    positions = [("8/8/8/8/8/8/8/K6k w - - 0 1", "a1a2")] * 50
+    train, val = random_split(positions, val_frac=0.1, seed=0)
+    assert len(train) + len(val) == 50
+    assert len(val) == 5
+
+
+def test_policy_net_shapes_and_masked_output():
+    net = PolicyNet()
+    x = torch.randn(4, 782)
+    mask = torch.zeros(4, POLICY_DIM)
+    mask[:, :20] = 1.0
+    logits = net.logits(x)
+    assert logits.shape == (4, POLICY_DIM)
+    probs = net(x, mask)
+    assert probs.shape == (4, POLICY_DIM)
+    assert torch.allclose(probs.sum(dim=-1), torch.ones(4), atol=1e-5)
+    assert (probs[:, 20:] < 1e-6).all()
+
+
+def test_masked_ce_loss_finite():
+    logits = torch.randn(8, POLICY_DIM)
+    target = torch.randint(0, 100, (8,))
+    mask = torch.zeros(8, POLICY_DIM)
+    mask[:, :100] = 1.0
+    loss = masked_ce_loss(logits, target, mask)
+    assert torch.isfinite(loss)
+
+
+def test_export_onnx_roundtrip(tmp_path):
+    onnxruntime = pytest.importorskip("onnxruntime")
+    net = PolicyNet().eval()
+    path = tmp_path / "bot.onnx"
+    export_onnx(net, str(path))
+    import onnx
+
+    model = onnx.load(str(path))
+    onnx.checker.check_model(model)
+    sess = onnxruntime.InferenceSession(str(path))
+    board = chess.Board()
+    x = board_to_features(board)[None].astype(np.float32)
+    m = legal_mask(board)[None].astype(np.float32)
+    probs = sess.run(None, {"features": x, "mask": m})[0][0]
+    assert probs.shape == (POLICY_DIM,)
+    assert probs.sum() == pytest.approx(1.0, abs=1e-4)
+    assert probs[legal_mask(board) == 0].max() < 1e-6

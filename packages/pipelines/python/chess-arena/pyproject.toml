@@ -1,0 +1,25 @@
+[project]
+name = "chess-arena"
+version = "0.1.0"
+description = "chess.com mimic-bot arena — pit two ONNX policy models against each other"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "python-chess==1.999",
+    "numpy==2.5.5",
+    "onnxruntime==1.32.0",
+    "pillow>=13.0.0",
+]
+
+[project.scripts]
+chess-arena = "chess_arena.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chess_arena"]
+
+[dependency-groups]
+dev = ["pytest==8.4.2"]

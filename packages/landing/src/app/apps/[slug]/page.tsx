@@ -24,7 +24,7 @@ export async function generateMetadata({
     description: app.description,
     alternates: { canonical: `/apps/${app.slug}/` },
     openGraph: {
-      title: `${app.title} — companion.chess.com`,
+      title: `${app.title} — Chess.com Companion`,
       description: app.description,
       type: 'article',
     },
