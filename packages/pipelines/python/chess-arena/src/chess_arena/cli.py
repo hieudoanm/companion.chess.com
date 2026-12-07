@@ -9,9 +9,22 @@ import time
 from pathlib import Path
 
 from . import eval as ev
+from .book import DEFAULT_BOOK, OpeningBook
 from .game import play_game
 from .policy import OnnxPolicy
 from . import render as rend
+
+
+def _load_book(arg: str | None) -> OpeningBook | None:
+    """None/"off" disables; default is the vendored ECO book."""
+    if arg is None or arg.lower() in ("off", "none", ""):
+        return None
+    path = Path(arg)
+    if not path.exists():
+        raise SystemExit(f"opening book not found: {path}")
+    book = OpeningBook(path)
+    print(f"opening book: {book.n_lines:,} ECO lines from {path.name}")
+    return book
 
 
 def run_series(
@@ -26,6 +39,8 @@ def run_series(
     gifs: bool = False,
     gif_size: int = 400,
     gif_delay: int = 700,
+    book: OpeningBook | None = None,
+    book_plies: int = 0,
 ) -> dict:
     """Play `games` games between two policies; returns the series summary."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -47,6 +62,8 @@ def run_series(
             max_plies=max_plies,
             temperature=temperature,
             seed=seed + i,
+            book=book,
+            book_plies=book_plies,
         )
         # deterministic policies replay the identical line — count it once
         sig = tuple(m.uci() for m in game.mainline_moves())
@@ -83,6 +100,7 @@ def run_series(
                 "black": black.name,
                 "result": result,
                 "termination": game.headers.get("Termination", ""),
+                "book_moves": int(game.headers.get("BookMoves", "0")),
                 "pgn": pgn_path.name,
             }
         )
@@ -94,8 +112,8 @@ def run_series(
 
     elapsed = time.time() - t0
     summary = {
-        "model_a": str(policy_a.path),
-        "model_b": str(policy_b.path),
+        "model_a": policy_a.path.name,
+        "model_b": policy_b.path.name,
         "games": games,
         "unique_games": len(game_list),
         "duplicates_skipped": duplicates,
@@ -116,12 +134,19 @@ def run_series(
     return summary
 
 
-def cmd_match(args: argparse.Namespace) -> None:
-    search_kwargs = {
+def _search_kwargs(args: argparse.Namespace) -> dict:
+    return {
         "search": args.search,
         "policy_weight": args.policy_weight,
         "value_weight": args.value_weight,
+        "mcts_sims": args.mcts,
+        "mcts_c_puct": args.mcts_c_puct,
+        "reply_k": args.reply_k,
     }
+
+
+def cmd_match(args: argparse.Namespace) -> None:
+    search_kwargs = _search_kwargs(args)
     policy_a = OnnxPolicy(args.model_a, name=args.name_a, **search_kwargs)
     policy_b = OnnxPolicy(args.model_b, name=args.name_b, **search_kwargs)
 
@@ -136,6 +161,8 @@ def cmd_match(args: argparse.Namespace) -> None:
         gifs=args.gifs,
         gif_size=args.gif_size,
         gif_delay=args.gif_delay,
+        book=_load_book(args.book),
+        book_plies=args.book_plies,
     )
     print(f"games + series.json -> {args.out}")
 
@@ -233,12 +260,7 @@ def cmd_tournament(args: argparse.Namespace) -> None:
     """Round-robin: every pair of --model bots plays `games` games."""
     import itertools
 
-    search_kwargs = {
-        "search": args.search,
-        "policy_weight": args.policy_weight,
-        "value_weight": args.value_weight,
-    }
-    policies = [OnnxPolicy(m, **search_kwargs) for m in args.models]
+    policies = [OnnxPolicy(m, **_search_kwargs(args)) for m in args.models]
     if len(policies) < 2:
         raise SystemExit("tournament needs at least 2 --model bots")
     names = [p.name for p in policies]
@@ -247,6 +269,7 @@ def cmd_tournament(args: argparse.Namespace) -> None:
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    book = _load_book(args.book)
 
     # standings: match points per series (series winner +2, tied +1 each),
     # plus per-game W/D/L and series record for tiebreaks
@@ -266,6 +289,8 @@ def cmd_tournament(args: argparse.Namespace) -> None:
             gifs=args.gifs,
             gif_size=args.gif_size,
             gif_delay=args.gif_delay,
+            book=book,
+            book_plies=args.book_plies,
         )
         pair_results.append(
             {
@@ -414,6 +439,38 @@ def main() -> None:
         help="weight of the value head in search scoring",
     )
     p.add_argument(
+        "--mcts",
+        type=int,
+        default=0,
+        metavar="SIMS",
+        help="PUCT MCTS simulations per move (0 = off; overrides --search)",
+    )
+    p.add_argument(
+        "--mcts-c-puct",
+        type=float,
+        default=1.5,
+        help="PUCT exploration constant",
+    )
+    p.add_argument(
+        "--reply-k",
+        type=int,
+        default=1,
+        help="opponent replies considered in --search 2",
+    )
+    p.add_argument(
+        "--book",
+        default=str(DEFAULT_BOOK),
+        metavar="TSV|off",
+        help="opening-book TSV (default: bundled lichess ECO lines; "
+        "'off' disables)",
+    )
+    p.add_argument(
+        "--book-plies",
+        type=int,
+        default=0,
+        help="max plies the book may dictate (0 = until lines run out)",
+    )
+    p.add_argument(
         "--out",
         type=Path,
         default=None,
@@ -442,6 +499,11 @@ def main() -> None:
     p_t.add_argument("--search", type=int, default=1, choices=[0, 1, 2])
     p_t.add_argument("--policy-weight", type=float, default=0.3)
     p_t.add_argument("--value-weight", type=float, default=1.0)
+    p_t.add_argument("--mcts", type=int, default=0, metavar="SIMS")
+    p_t.add_argument("--mcts-c-puct", type=float, default=1.5)
+    p_t.add_argument("--reply-k", type=int, default=1)
+    p_t.add_argument("--book", default=str(DEFAULT_BOOK), metavar="TSV|off")
+    p_t.add_argument("--book-plies", type=int, default=0)
     p_t.add_argument("--out", type=Path, default=None)
     p_t.add_argument("--gifs", action="store_true")
     p_t.add_argument("--gif-size", type=int, default=400)

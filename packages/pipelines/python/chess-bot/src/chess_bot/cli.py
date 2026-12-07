@@ -6,6 +6,7 @@ import argparse
 import json
 import random
 import shutil
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -101,6 +102,21 @@ def cmd_train(args: argparse.Namespace) -> None:
         with_game_ids=True,
     )
     print(f"{len(positions)} training positions from {games_path}")
+
+    if args.value_labels:
+        labels = {}
+        for line in Path(args.value_labels).read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                labels[row["fen"]] = row["value"]
+        covered = sum(1 for f, _u, _s in positions if f in labels)
+        positions = [
+            (f, u, labels.get(f, s)) for f, u, s in positions
+        ]
+        print(
+            f"engine value labels: {covered:,}/{len(positions):,} "
+            f"positions from {args.value_labels}"
+        )
 
     train_set, val_set = ds.game_split(
         positions, gids, val_frac=args.val_frac, seed=args.seed
@@ -285,6 +301,32 @@ def cmd_analyze(args: argparse.Namespace) -> None:
         print(f"wrote {args.out}")
 
 
+def cmd_label(args: argparse.Namespace) -> None:
+    """Stockfish-eval every training position -> value-label JSONL."""
+    import chess.engine
+
+    from . import analyze as az
+
+    engine_path = shutil.which("stockfish") or args.engine
+    if not engine_path:
+        raise SystemExit("stockfish not found on PATH (or --engine)")
+    games_path = Path(args.games) if args.games else default_games(args.player)
+    engine = chess.engine.SimpleEngine.popen_uci(engine_path)
+    try:
+        n = az.label_games(
+            games_path,
+            args.player,
+            engine,
+            depth=args.depth,
+            max_positions=args.sample,
+            time_control=parse_time_controls(args.time_control),
+            out=args.out,
+        )
+    finally:
+        engine.quit()
+    print(f"wrote {n:,} labels for {args.player}", file=sys.stderr)
+
+
 def cmd_report(args: argparse.Namespace) -> None:
     """Plot train/val curves from a *.train.json metrics file."""
     from . import report as rp
@@ -350,6 +392,12 @@ def main() -> None:
         "--resume", default=None,
         help="checkpoint .pt from a previous train run to continue",
     )
+    p_train.add_argument(
+        "--value-labels",
+        default=None,
+        help="JSONL from `chess-bot label` — engine evals replace the "
+        "game-result value target where a FEN matches",
+    )
     p_train.add_argument("--out", default="bot.onnx")
     p_train.set_defaults(func=cmd_train)
 
@@ -390,6 +438,22 @@ def main() -> None:
     p_an.add_argument("--engine", default=None, help="stockfish binary path")
     p_an.add_argument("--out", default=None, help="write JSON report here")
     p_an.set_defaults(func=cmd_analyze)
+
+    p_lab = sub.add_parser(
+        "label", help="Stockfish-eval positions -> value-label JSONL "
+        "(for train --value-labels)"
+    )
+    add_player(p_lab)
+    p_lab.add_argument("--depth", type=int, default=12)
+    p_lab.add_argument(
+        "--sample", type=int, default=0, help="max positions (0 = all)"
+    )
+    p_lab.add_argument("--engine", default=None, help="stockfish binary path")
+    p_lab.add_argument(
+        "--out", default=None,
+        help="output file (default: stdout)",
+    )
+    p_lab.set_defaults(func=cmd_label)
 
     p_rep = sub.add_parser("report", help="plot curves from *.train.json")
     p_rep.add_argument("--train-json", required=True)

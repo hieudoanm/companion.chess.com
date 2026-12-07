@@ -28,6 +28,10 @@ on:
         description: 'match sampling temperature (0 = deterministic)'
         required: true
         default: '1.0'
+      mcts:
+        description: 'PUCT MCTS sims per move (0 = off; ~32 ≈ 30ms/move)'
+        required: true
+        default: '0'
       time-control:
         description: 'train only on this time control'
         type: choice
@@ -205,6 +209,7 @@ jobs:
             --name-b "${{ matrix.pair.b }}" \
             --games "${{ inputs.games }}" \
             --temperature "${{ inputs.temperature }}" \
+            --mcts "${{ inputs.mcts }}" \
             --seed "${{ strategy.job-index }}" \
             --out "results/tournament/$PAIR"
 

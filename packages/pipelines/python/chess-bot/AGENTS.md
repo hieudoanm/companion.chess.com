@@ -26,13 +26,15 @@ overview; `../../data/` owns the downloader.
 - `src/chess_bot/baseline.py` — statistical baselines (global move,
   exact-position, opening-book) scored on held-out games
 - `src/chess_bot/analyze.py` — Stockfish cp-loss over the player's own
-  games, bucketed by phase/state/colour (engine = reference, not teacher)
+  games, bucketed by phase/state/colour (engine = reference, not
+  teacher) + `label_games` per-position evals → JSONL value labels
+  for `train --value-labels` (engine-_informed_ value head)
 - `src/chess_bot/report.py` — matplotlib loss/accuracy curves from
   `*.train.json`
 - `src/chess_bot/inference.py` — `OnnxPolicy`: onnxruntime session,
   `evaluate`/`probs`/`value`/`top_moves` for a `chess.Board`
 - `src/chess_bot/cli.py` — `chess-bot stats|baseline|train|predict|play|
-analyze|report`
+analyze|label|report`
 - `tests/` — unit tests over synthetic positions (no dataset needed)
 
 ## Data contract
@@ -58,6 +60,8 @@ uv run chess-bot baseline --player <user> --max-games 5000
 uv run chess-bot train    --player <user> --sample 400000 --epochs 4
 uv run chess-bot play     --model bot.onnx --player <user> --sample 500
 uv run chess-bot analyze  --player <user> --depth 12   # needs stockfish
+uv run chess-bot label    --player <user> --depth 10 --out labels.jsonl
+uv run chess-bot train    --player <user> --value-labels labels.jsonl
 uv run chess-bot report   --train-json bot.train.json --out reports/
 ```
 

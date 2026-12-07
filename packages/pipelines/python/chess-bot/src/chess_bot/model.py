@@ -353,7 +353,7 @@ def train_model(
     return model, history, checkpoint
 
 
-def export_onnx(model: nn.Module, path: str, opset: int = 17) -> None:
+def export_onnx(model: nn.Module, path: str, opset: int = 18) -> None:
     """Export forward as ONNX — outputs (probs, value).
 
     torch may emit weights as a sibling ``<path>.data`` file; the model

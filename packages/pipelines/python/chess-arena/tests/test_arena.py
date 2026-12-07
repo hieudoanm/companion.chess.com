@@ -84,3 +84,75 @@ def test_render_pgn_to_gif(tmp_path):
 
     im = Image.open(path)
     assert im.n_frames >= 5  # startpos + 4 plies
+
+
+def _fake_onnx_policy(sims=20, search=0, reply_k=1):
+    """OnnxPolicy without a real session — stubbed evaluate()."""
+    import numpy as np
+
+    from chess_arena.policy import OnnxPolicy
+
+    p = OnnxPolicy.__new__(OnnxPolicy)
+    p.name = "fake"
+    p.search = search
+    p.policy_weight = 0.3
+    p.value_weight = 1.0
+    p.mcts_sims = sims
+    p.mcts_c_puct = 1.5
+    p.reply_k = reply_k
+
+    def evaluate(board):
+        probs = np.full(POLICY_DIM, 1.0 / POLICY_DIM, dtype=np.float32)
+        return probs, 0.1 if board.turn == chess.WHITE else -0.1
+
+    p.evaluate = evaluate
+    return p
+
+
+def test_mcts_returns_legal_move_and_visits():
+    p = _fake_onnx_policy(sims=30)
+    board = chess.Board()
+    children = p._mcts(board)
+    assert children, "root should have children after sims"
+    assert sum(c.N for c in children.values()) == 29  # first sim expands root
+    move = p.choose_move(board, temperature=0.0, rng=random.Random(0))
+    assert move in board.legal_moves
+
+
+def test_mcts_terminal_safe():
+    p = _fake_onnx_policy(sims=10)
+    board = chess.Board("7k/8/8/8/8/8/8/K6R w - - 0 1")
+    move = p.choose_move(board, temperature=0.0, rng=random.Random(0))
+    assert move in board.legal_moves
+
+
+def test_search2_reply_k():
+    p = _fake_onnx_policy(sims=0, search=2, reply_k=3)
+    board = chess.Board()
+    move = p.choose_move(board, temperature=0.0, rng=random.Random(0))
+    assert move in board.legal_moves
+
+
+def test_opening_book_drives_known_lines(tmp_path):
+    import chess
+
+    from chess_arena.book import OpeningBook
+    from chess_arena.game import play_game
+
+    tsv = tmp_path / "mini.tsv"
+    tsv.write_text(
+        "eco\tname\tpgn\n"
+        "C20\tKings Pawn\t1. e4 e5 2. Nf3 Nc6 3. Bb5\n"
+        "C50\tGiuoco\t1. e4 e5 2. Nf3 Nc6 3. Bc4\n"
+    )
+    book = OpeningBook(tsv)
+    board = chess.Board()
+    assert book.move(board).uci() == "e2e4"
+    board.push_uci("e2e4")
+    board.push_uci("d7d5")  # off every book line
+    assert book.move(board) is None
+
+    game = play_game(
+        FirstPolicy("a"), RandomPolicy("b"), max_plies=20, seed=0, book=book
+    )
+    assert int(game.headers["BookMoves"]) >= 2  # e4 + reply at least

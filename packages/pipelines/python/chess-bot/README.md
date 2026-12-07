@@ -21,6 +21,10 @@ move-policy model exported as **ONNX**, mimicking that player's style.
 7. `chess-bot analyze --player <user>` — Stockfish pass over their
    historical moves: centipawn loss by phase, game state, and colour
 8. `chess-bot report --train-json bot.train.json` — loss/accuracy plots
+9. `chess-bot label --player <user>` — Stockfish-eval every training
+   position -> JSONL; feed to `train --value-labels` for an
+   engine-distilled value head (position quality instead of game
+   outcome — denser signal for arena search/MCTS)
 
 ## Model
 
@@ -36,7 +40,9 @@ Both have two heads:
 - **policy head** `[batch, 8192]` — masked softmax over the player's
   actual move choices (this is what preserves their style)
 - **value head** `[batch]` — tanh score in [-1, 1]: expected game result
-  for the side to move, trained on game outcomes (wins/draws/losses)
+  for the side to move, trained on game outcomes (wins/draws/losses);
+  `--value-labels` swaps the target for Stockfish evals
+  (`clip(cp/1000)`) where a FEN matches — keep the two runs separate
 
 Training details: positions are split **by whole game** (`game_split`)
 so no game leaks across train/val; cosine LR schedule by default
@@ -68,10 +74,12 @@ uv run chess-bot train    --player Hikaru --arch resnet --patience 2
 uv run chess-bot predict  --model hikaru.onnx --fen "<FEN>"
 uv run chess-bot play     --model hikaru.onnx --player Hikaru --sample 500
 uv run chess-bot analyze  --player Hikaru --depth 12 --sample 2000
+uv run chess-bot label    --player Hikaru --depth 10 --out hikaru.labels.jsonl
+uv run chess-bot train    --player Hikaru --value-labels hikaru.labels.jsonl
 uv run chess-bot report   --train-json hikaru.train.json --out reports/
 ```
 
-`stats`, `train`, `play`, `baseline`, and `analyze` accept
+`stats`, `train`, `play`, `baseline`, `analyze`, and `label` accept
 `--time-control` to keep only games of given speed classes
 (comma-separated: `bullet,blitz,rapid`; default: `rapid`). Buckets
 follow the PGN `TimeControl` header: bullet <3min, blitz 3–10min,

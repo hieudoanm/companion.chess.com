@@ -11,8 +11,12 @@ models. Inference-only — no torch dependency.
   `../chess-bot/src/chess_bot/features.py`
 - `src/chess_arena/policy.py` — `OnnxPolicy`: onnxruntime session,
   `evaluate` (probs+value), `choose_move` (greedy argmax, temperature
-  sampling, or `--search` 1/2-ply value lookahead blended with a
-  policy-prior weight)
+  sampling, `--search` 1/2-ply value lookahead blended with a
+  policy-prior weight, or `--mcts` PUCT search — policy priors +
+  value-head leaves, visit-count move choice)
+- `src/chess_arena/book.py` — `OpeningBook`: vendored lichess ECO TSV →
+  prefix→continuation map; `play_game` consults it before the policy
+  (`--book`, default on; `--book off` disables)
 - `src/chess_arena/game.py` — `play_game`: one game to mate/stalemate/
   move-limit draw, returns `chess.pgn.Game`
 - `src/chess_arena/render.py` — PGN → animated board GIF: `chess.svg`

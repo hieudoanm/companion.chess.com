@@ -5,8 +5,13 @@ with Stockfish and record centipawn loss — aggregated by game phase
 (opening/middlegame/endgame), by game state (winning/equal/losing from
 the player's perspective), and by colour. Engine is an independent
 reference, not a training target.
+
+``label_games`` is the engine-*informed* counterpart: it emits per-position
+evals as value-head training labels (used via ``train --value-labels``).
 """
 
+import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -17,6 +22,7 @@ import chess.pgn
 from .games import (
     RESULT_SCORE,
     iter_games,
+    iter_position_groups,
     player_color,
     time_control_class,
 )
@@ -126,6 +132,43 @@ def analyze_games(
         _finish_bucket(overall), _finish(dict(by_phase)),
         _finish(dict(by_state)), _finish(dict(by_color)),
     )
+
+
+def label_games(
+    pgn_path: str | Path,
+    player: str,
+    engine: chess.engine.SimpleEngine,
+    depth: int = 12,
+    max_positions: int = 0,
+    time_control: set[str] | None = None,
+    out: str | Path | None = None,
+) -> int:
+    """Write ``{"fen", "value"}`` JSONL — one eval per position.
+
+    ``value`` is the Stockfish eval for the side to move, normalized to
+    [-1, 1] as ``clip(cp / 1000)`` (mate = ±1). FENs match
+    ``load_positions`` exactly, so ``train --value-labels`` can join on
+    them. Returns the number of labels written.
+    """
+    fh = open(out, "w", encoding="utf-8") if out else sys.stdout
+    n = 0
+    for _gid, positions, _ucis in iter_position_groups(
+        pgn_path, player, time_control=time_control
+    ):
+        for fen, _uci, _score, _ply in positions:
+            board = chess.Board(fen)
+            info = engine.analyse(board, chess.engine.Limit(depth=depth))
+            cp = info["score"].pov(board.turn).score(mate_score=MATE_CP)
+            value = max(-1.0, min(1.0, cp / 1000.0))
+            print(json.dumps({"fen": fen, "value": round(value, 4)}), file=fh)
+            n += 1
+            if max_positions and n >= max_positions:
+                break
+        if max_positions and n >= max_positions:
+            break
+    if out:
+        fh.close()
+    return n
 
 
 def _report(player, n_games, n_positions, depth, overall, by_phase, by_state, by_color):

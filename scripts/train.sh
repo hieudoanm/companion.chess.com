@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Trigger the "Train Models" workflow (.github/workflows/train-models.yaml)
-# on GitHub's macOS runners — downloads each matrix player's archive,
-# trains the policy+value net (MPS), then runs the arena round-robin.
+# on GitHub's ubuntu runners — downloads each matrix player's archive,
+# trains the policy+value net (CPU), then runs the arena round-robin.
 # The player list lives in the workflow's strategy.matrix; it cannot be
 # overridden from here.
 
@@ -21,6 +21,7 @@ SAMPLE="400000"
 EPOCHS="4"
 GAMES="40"
 TEMPERATURE="1.0"
+MCTS="0"
 TIME_CONTROL="rapid"
 WATCH=0
 BRANCH="master"
@@ -29,13 +30,14 @@ usage() {
   cat <<'EOF'
 Usage: train.sh [options]
 
-Dispatch the Train Models workflow on GitHub Actions (macOS/MPS runners).
+Dispatch the Train Models workflow on GitHub Actions (ubuntu runners).
 
 Options:
   --sample N         reservoir sample size, 0 = all positions (default: 400000)
   --epochs N         training epochs (default: 4)
   --games N          arena series length per pair (default: 40)
   --temperature T    match sampling temperature, 0 = deterministic (default: 1.0)
+  --mcts N           PUCT MCTS sims per move, 0 = off (default: 0)
   --time-control TC  bullet | blitz | rapid (default: rapid)
   --branch NAME      ref to dispatch on (default: master)
   --watch            follow the run with `gh run watch`
@@ -51,6 +53,7 @@ while [ $# -gt 0 ]; do
     --epochs)        EPOCHS="$2"; shift 2 ;;
     --games)         GAMES="$2"; shift 2 ;;
     --temperature)   TEMPERATURE="$2"; shift 2 ;;
+    --mcts)          MCTS="$2"; shift 2 ;;
     --time-control)  TIME_CONTROL="$2"; shift 2 ;;
     --branch)        BRANCH="$2"; shift 2 ;;
     --watch)         WATCH=1; shift ;;
@@ -68,7 +71,7 @@ case "$TIME_CONTROL" in
 esac
 
 log "dispatching $WORKFLOW on $REPO@$BRANCH"
-log "  sample=$SAMPLE epochs=$EPOCHS games=$GAMES temperature=$TEMPERATURE time-control=$TIME_CONTROL"
+log "  sample=$SAMPLE epochs=$EPOCHS games=$GAMES temperature=$TEMPERATURE mcts=$MCTS time-control=$TIME_CONTROL"
 
 gh workflow run "$WORKFLOW" \
   --repo "$REPO" \
@@ -77,6 +80,7 @@ gh workflow run "$WORKFLOW" \
   -f "epochs=$EPOCHS" \
   -f "games=$GAMES" \
   -f "temperature=$TEMPERATURE" \
+  -f "mcts=$MCTS" \
   -f "time-control=$TIME_CONTROL"
 
 # the run appears in the list within a few seconds — grab its id

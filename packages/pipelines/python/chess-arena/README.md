@@ -20,9 +20,22 @@ Each `.onnx` is a single self-contained file (weights embedded).
 - Colours alternate each game (A is White on even games, Black on odd).
 - `--search N` adds value-head lookahead on top of the policy:
   `0` = pure mimic (policy argmax only), `1` = 1-ply (score each move by
-  `-V(child)`), `2` = 2-ply rollout (opponent replies with their top-1
-  policy move, then evaluate). Default `1`. The policy log-prob stays
-  in the score as a style prior (`--policy-weight`, `--value-weight`).
+  `-V(child)`), `2` = 2-ply rollout (opponent replies with their top
+  `--reply-k` policy moves — worst case for us — then evaluate).
+  Default `1`. The policy log-prob stays in the score as a style prior
+  (`--policy-weight`, `--value-weight`).
+- `--mcts SIMS` runs PUCT Monte-Carlo search instead of `--search`:
+  policy supplies move priors, the value head evaluates leaves, moves
+  are chosen by visit count (or sampled ∝ visits^1/T under
+  `--temperature`). This is the AlphaZero recipe the two-head export was
+  built for — the main lever for playing strength vs. pure mimicry.
+  `--mcts-c-puct` tunes exploration (default 1.5). ~32 sims ≈ 30 ms/move.
+- `--book TSV` plays opening-book moves while the game follows a known
+  ECO line (default: bundled `openings.tsv` — ~3.9k lines from
+  lichess-org/chess-openings; `--book off` disables). Book moves are
+  chosen by line frequency and recorded per game as `BookMoves` in the
+  PGN + `book_moves` in `series.json`. `--book-plies N` caps how deep
+  the book may dictate (default 0 = until the line runs out).
 - `--temperature T` samples moves from the score distribution instead of
   greedy argmax — raises variety, lowers peak strength.
 - `--max-plies N` caps game length (default 300 → draw).
