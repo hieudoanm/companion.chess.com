@@ -51,7 +51,7 @@ def play_game(
     while not board.is_game_over(claim_draw=True) and plies < max_plies:
         move = None
         if book is not None and (book_plies <= 0 or plies < book_plies):
-            move = book.move(board)
+            move = book.move(board, rng)
         if move is not None:
             book_moves += 1
         else:

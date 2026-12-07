@@ -21,7 +21,7 @@ SAMPLE="400000"
 EPOCHS="4"
 GAMES="40"
 TEMPERATURE="1.0"
-MCTS="0"
+MCTS="64"
 TIME_CONTROL="rapid"
 WATCH=0
 BRANCH="master"
@@ -37,7 +37,7 @@ Options:
   --epochs N         training epochs (default: 4)
   --games N          arena series length per pair (default: 40)
   --temperature T    match sampling temperature, 0 = deterministic (default: 1.0)
-  --mcts N           PUCT MCTS sims per move, 0 = off (default: 0)
+  --mcts N           PUCT MCTS sims per move, 0 = off (default: 64)
   --time-control TC  bullet | blitz | rapid (default: rapid)
   --branch NAME      ref to dispatch on (default: master)
   --watch            follow the run with `gh run watch`

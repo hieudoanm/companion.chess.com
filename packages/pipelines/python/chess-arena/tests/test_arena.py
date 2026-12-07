@@ -144,6 +144,7 @@ def test_opening_book_drives_known_lines(tmp_path):
         "eco\tname\tpgn\n"
         "C20\tKings Pawn\t1. e4 e5 2. Nf3 Nc6 3. Bb5\n"
         "C50\tGiuoco\t1. e4 e5 2. Nf3 Nc6 3. Bc4\n"
+        "D00\tQGD\t1. d4 d5\n"
     )
     book = OpeningBook(tsv)
     board = chess.Board()
@@ -156,3 +157,13 @@ def test_opening_book_drives_known_lines(tmp_path):
         FirstPolicy("a"), RandomPolicy("b"), max_plies=20, seed=0, book=book
     )
     assert int(game.headers["BookMoves"]) >= 2  # e4 + reply at least
+
+    # weighted sampling: different seeds should eventually diverge
+    openings = set()
+    for seed in range(30):
+        g = play_game(
+            FirstPolicy("a"), RandomPolicy("b"),
+            max_plies=4, seed=seed, book=book,
+        )
+        openings.add(list(g.mainline_moves())[0].uci())
+    assert "d2d4" in openings  # QGD line reachable via sampling

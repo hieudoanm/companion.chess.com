@@ -49,12 +49,29 @@ class OpeningBook:
                     self.next.setdefault(tuple(seq[:i]), Counter())[seq[i]] += 1
         self.n_lines = n_lines
 
-    def move(self, board: chess.Board) -> chess.Move | None:
-        """Book move for this exact position, or None if off-book."""
+    def move(
+        self, board: chess.Board, rng=None
+    ) -> chess.Move | None:
+        """Book move for this exact position, or None if off-book.
+
+        With ``rng`` the continuation is sampled proportional to line
+        frequency (restores opening diversity); without it the most
+        common line wins deterministically.
+        """
         counter = self.next.get(tuple(m.uci() for m in board.move_stack))
         if not counter:
             return None
-        # deterministic: highest count, uci tie-break
-        uci = max(counter.items(), key=lambda kv: (kv[1], kv[0]))[0]
+        if rng is None:
+            uci = max(counter.items(), key=lambda kv: (kv[1], kv[0]))[0]
+        else:
+            total = sum(counter.values())
+            pick = rng.randrange(total)
+            acc = 0
+            uci = next(iter(counter))
+            for cand, count in counter.items():
+                acc += count
+                if pick < acc:
+                    uci = cand
+                    break
         move = chess.Move.from_uci(uci)
         return move if move in board.legal_moves else None
