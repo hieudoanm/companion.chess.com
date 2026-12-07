@@ -117,7 +117,7 @@ jobs:
             echo "### Bot metrics — $PLAYER"
             echo
             echo "| player | positions | sample | epochs | val_acc | val_loss | val_vloss |"
-            echo "|---|---|---|---|---|---|---|"
+            echo "| --- | --- | --- | --- | --- | --- | --- |"
             echo "| $PLAYER | ${POSITIONS:-?} | $SAMPLE | $EPOCHS | ${VAL_ACC:-n/a} | ${VAL_LOSS:-n/a} | ${VAL_VLOSS:-n/a} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -276,7 +276,7 @@ jobs:
           if os.path.exists(path):
               s = json.load(open(path))
               print("| # | player | pts | series (W-D-L) | W | D | L | games |")
-              print("|---|---|---|---|---|---|---|---|")
+              print("| --- | --- | --- | --- | --- | --- | --- | --- |")
               for i, row in enumerate(s["standings"], 1):
                   series = f"{row['mw']}-{row['md']}-{row['ml']}"
                   print(f"| {i} | {row['player']} | {row['points']} | {series} | {row['wins']} | {row['draws']} | {row['losses']} | {row['games']} |")
@@ -286,7 +286,7 @@ jobs:
               print(f"#### {matchup}")
               print()
               print("| player | moves | avg_cp_loss | mistakes | blunders |")
-              print("|---|---|---|---|---|---|")
+              print("| --- | --- | --- | --- | --- | --- |")
               for name, p in json.load(open(ev))["players"].items():
                   print(f"| {name} | {p['moves']} | {p['avg_cp_loss']} | {p['mistakes']} | {p['blunders']} |")
               print()
