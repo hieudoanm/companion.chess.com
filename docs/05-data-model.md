@@ -8,4 +8,4 @@
 - **Mars notebooks** — `.mars` documents executed to produce data; slim
   JSON feeds static mini-apps.
 - **Downloads** — `lib/downloads.ts` maps browser → release artifact names
-  (`chess-unlocked-v2|v3.{zip,xpi,crx}`).
+  (`chess-com-companion-v2|v3.{zip,xpi,crx}`).

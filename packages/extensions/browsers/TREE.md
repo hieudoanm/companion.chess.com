@@ -1,7 +1,7 @@
 # TREE — packages/extensions/browsers
 
-Chess Unlocked — MV2/MV3 WebExtension replacing Chess.com premium features with
-Lichess.org equivalents. Built with Vite + TypeScript.
+Chess.com Companion — MV2/MV3 WebExtension replacing Chess.com premium features
+with Lichess.org equivalents. Built with Vite + TypeScript.
 
 ```
 packages/extensions/browsers/
@@ -46,5 +46,5 @@ packages/extensions/browsers/
 │   └── options/index.ts
 ├── .build/                    # vite intermediates (gitignored)
 ├── dist/v2 dist/v3            # assembled extensions (gitignored)
-└── download/                  # chess-unlocked-v{2,3}.{zip,xpi,crx}
+└── download/                  # chess-com-companion-v{2,3}.{zip,xpi,crx}
 ```

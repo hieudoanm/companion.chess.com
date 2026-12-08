@@ -1,10 +1,10 @@
 import SwiftUI
 
 @main
-struct ChessUnlockedApp: App {
+struct ChessComCompanionApp: App {
     var body: some Scene {
         Settings {
-            Text("Chess Unlocked is enabled in Safari → Settings → Extensions.")
+            Text("Chess.com Companion is enabled in Safari → Settings → Extensions.")
                 .padding()
         }
     }

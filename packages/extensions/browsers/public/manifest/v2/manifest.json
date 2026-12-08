@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "name": "Chess Unlocked",
+  "name": "Chess.com Companion",
   "version": "0.0.1",
   "description": "Replace Chess.com premium features with free Lichess.org alternatives.",
   "icons": {
@@ -11,7 +11,7 @@
   },
   "browser_action": {
     "default_popup": "popup.html",
-    "default_title": "Chess Unlocked",
+    "default_title": "Chess.com Companion",
     "default_icon": {
       "16": "icons/16x16.png",
       "32": "icons/32x32.png",
@@ -36,7 +36,7 @@
   "permissions": ["storage", "https://chess.com/*", "https://www.chess.com/*"],
   "browser_specific_settings": {
     "gecko": {
-      "id": "chess-unlocked@hieudoanm.github.io",
+      "id": "chess-com-companion@hieudoanm.github.io",
       "strict_min_version": "109.0"
     }
   }

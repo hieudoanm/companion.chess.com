@@ -32,7 +32,7 @@ const render = (status: StatusResponse): void => {
     <section class="card">
       <label class="switch">
         <input type="checkbox" id="enabled" ${s.enabled ? 'checked' : ''} />
-        <span>Enable Chess Unlocked</span>
+        <span>Enable Chess.com Companion</span>
       </label>
     </section>
 
@@ -97,7 +97,7 @@ const render = (status: StatusResponse): void => {
   `;
 
   const persist = (patch: Partial<Settings>): void => {
-    void send({ type: 'chess-unlocked:save-settings', settings: patch });
+    void send({ type: 'chess-com-companion:save-settings', settings: patch });
   };
 
   app
@@ -148,10 +148,12 @@ const render = (status: StatusResponse): void => {
     });
 
   app.querySelector('#reset')?.addEventListener('click', () => {
-    void send({ type: 'chess-unlocked:reset-settings' }).then(() => {
+    void send({ type: 'chess-com-companion:reset-settings' }).then(() => {
       location.reload();
     });
   });
 };
 
-void send<StatusResponse>({ type: 'chess-unlocked:get-status' }).then(render);
+void send<StatusResponse>({ type: 'chess-com-companion:get-status' }).then(
+  render
+);

@@ -39,8 +39,8 @@ analyze|label|report`
 
 ## Data contract
 
-- Input: `../../data/players/<user>/games.pgn` (or `--games PATH`);
-  produced by `../../data/download.py`. Player colour is matched
+- Input: `../../data/games/players/<user>/games.pgn` (or `--games PATH`);
+  produced by `../../data/games/download.py`. Player colour is matched
   case-insensitively on PGN `White`/`Black` headers.
 - Output: `bot.pt` (full train checkpoint — resume with `--resume`) +
   `bot.onnx` + `bot.train.json` (config/history/val metrics), all

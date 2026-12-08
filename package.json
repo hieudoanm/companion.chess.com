@@ -2,7 +2,7 @@
   "name": "@companion.chess.com/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "companion.chess.com — personal chess stats, mini-apps, and tools",
+  "description": "Chess.com Companion — personal chess stats, mini-apps, and tools",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",

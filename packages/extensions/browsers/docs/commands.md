@@ -1,4 +1,4 @@
-# Build & commands — Chess Unlocked
+# Build & commands — Chess.com Companion
 
 ## Repository layout & commands
 
@@ -10,7 +10,7 @@ IIFE bundles, default entry builds the popup/options MPA into `.build/ui/`.
 ```bash
 pnpm install
 make build          # vite x3 + assemble dist/v2 + dist/v3
-make package        # + chess-unlocked-v{2,3}.{zip,xpi,crx}
+make package        # + chess-com-companion-v{2,3}.{zip,xpi,crx}
 pnpm run typecheck  # tsc --noEmit (strict, no any)
 pnpm run test       # vitest, 80% coverage thresholds
 pnpm run lint       # eslint --fix (use lint:check in CI)
@@ -28,9 +28,9 @@ pnpm run format     # prettier
 - Lichess URLs are built only in `src/integrations/lichess/urls.ts` — use the
   verified `/analysis/{fen}` format (spaces→`_`, `/` kept literal) and `/paste`
   for PGN import; do not invent URL params.
-- Settings persist via `chrome.storage.sync` under `chessUnlocked.settings`; the
-  options page and popup talk to the background worker through
-  `chess-unlocked:*` runtime messages.
+- Settings persist via `chrome.storage.sync` under `chessComCompanion.settings`;
+  the options page and popup talk to the background worker through
+  `chess-com-companion:*` runtime messages.
 - `dist/v3` is the Chromium MV3 build; `dist/v2` is the Firefox/legacy MV2
   build. `web-ext lint` on v3 reports expected Firefox-incompat errors; v2
   should stay at 0 errors.

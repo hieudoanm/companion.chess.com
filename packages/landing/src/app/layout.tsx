@@ -26,7 +26,7 @@ const NAV_LINKS = [
 ];
 
 const DESCRIPTION =
-  'A personal chess hub — live stats, rivalries, and records against titled players, scraped from public chess.com data and served as a static site. Plus Chess Unlocked, a browser extension that unlocks Chess.com premium features via Lichess.';
+  'A personal chess hub — live stats, rivalries, and records against titled players, scraped from public chess.com data and served as a static site. Plus the Chess.com Companion browser extension, which unlocks Chess.com premium features via Lichess.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hieudoanm.github.io/companion.chess.com/'),
@@ -80,7 +80,7 @@ const JSON_LD = {
     },
     {
       '@type': 'WebApplication',
-      name: 'Chess Unlocked',
+      name: 'Chess.com Companion',
       applicationCategory: 'BrowserApplication',
       operatingSystem: 'Chrome, Edge, Firefox',
       description:

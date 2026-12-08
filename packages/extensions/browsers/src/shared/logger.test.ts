@@ -8,8 +8,8 @@ describe('logger', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     log('hello');
     warn('careful');
-    expect(logSpy).toHaveBeenCalledWith('[Chess Unlocked]', 'hello');
-    expect(warnSpy).toHaveBeenCalledWith('[Chess Unlocked]', 'careful');
+    expect(logSpy).toHaveBeenCalledWith('[Chess.com Companion]', 'hello');
+    expect(warnSpy).toHaveBeenCalledWith('[Chess.com Companion]', 'careful');
     logSpy.mockRestore();
     warnSpy.mockRestore();
   });

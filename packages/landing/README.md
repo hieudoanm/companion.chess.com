@@ -1,6 +1,6 @@
 # packages/landing
 
-Static landing page for companion.chess.com — Next.js 16 (App Router) static
+Static landing page for Chess.com Companion — Next.js 16 (App Router) static
 export, Tailwind CSS v4 + DaisyUI 5.
 
 ## Commands

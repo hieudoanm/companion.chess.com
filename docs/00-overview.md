@@ -1,11 +1,11 @@
 # 00 — Overview
 
-Product vision and scope for `companion.chess.com`.
+Product vision and scope for Chess.com Companion.
 
-- **What it is:** two products in one repo — (1) **Chess Unlocked**, a
-  browser extension that swaps Chess.com premium entry points for free
-  Lichess.org equivalents; (2) a static Next.js hub site with interactive
-  stats mini-apps and Markdown articles.
+- **What it is:** one product, two surfaces — the **Chess.com Companion**
+  browser extension swaps Chess.com premium entry points for free
+  Lichess.org equivalents; the **Chess.com Companion** hub site is a static
+  Next.js page with interactive stats mini-apps and Markdown articles.
 - **Why it exists:** Chess.com gates analysis/training features behind
   paid tiers; Lichess offers them free — the extension bridges the two
   without modifying either service.

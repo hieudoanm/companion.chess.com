@@ -254,7 +254,7 @@ const HomePage: NextPage = () => (
             <PiPuzzlePiece className="h-6 w-6" />
           </div>
           <h3 className="text-base-content m-0 mb-2 text-lg font-bold">
-            Also in this repo: Chess Unlocked
+            Also in this repo: the browser extension
           </h3>
           <p className="text-base-content/60 mx-auto mb-4 max-w-md text-sm">
             An open-source browser extension that replaces Chess.com premium

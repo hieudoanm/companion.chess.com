@@ -2,7 +2,7 @@ BUILD = .build
 V2 = dist/v2
 V3 = dist/v3
 ARTIFACTS = download
-NAME = chess-unlocked
+NAME = chess-com-companion
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Linux)
   CHROME := google-chrome
@@ -67,14 +67,14 @@ crx:
 # only needed to regenerate safari/*.xcodeproj). Set SAFARI_IDENTITY to a
 # signing identity for a signed build; default is ad-hoc.
 SAFARI_DIR = safari
-SAFARI_APP = Chess Unlocked
+SAFARI_APP = Chess.com Companion
 SAFARI_IDENTITY ?= -
 
 safari:
 	@test -d $(V3) || $(MAKE) build
 	rsync -a --delete --exclude .gitkeep $(V3)/ $(SAFARI_DIR)/Resources/
-	xcodebuild -project $(SAFARI_DIR)/ChessUnlocked.xcodeproj \
-		-scheme ChessUnlocked -configuration Release \
+	xcodebuild -project $(SAFARI_DIR)/ChessComCompanion.xcodeproj \
+		-scheme ChessComCompanion -configuration Release \
 		-derivedDataPath $(SAFARI_DIR)/build/dd \
 		CODE_SIGN_IDENTITY="$(SAFARI_IDENTITY)" build
 	mkdir -p $(ARTIFACTS)

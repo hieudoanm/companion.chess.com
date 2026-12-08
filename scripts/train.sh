@@ -23,6 +23,9 @@ GAMES="40"
 TEMPERATURE="1.0"
 MCTS="64"
 TIME_CONTROL="rapid"
+COLLECT_TITLES="true"
+TITLES_LIMIT="0"
+TITLES_DELAY="0.4"
 WATCH=0
 BRANCH="master"
 
@@ -39,6 +42,10 @@ Options:
   --temperature T    match sampling temperature, 0 = deterministic (default: 1.0)
   --mcts N           PUCT MCTS sims per move, 0 = off (default: 64)
   --time-control TC  bullet | blitz | rapid (default: rapid)
+  --titles           collect chess.com titled players into docslite (default: on)
+  --no-titles        skip titled-player collection
+  --titles-limit N   max titled players per title, 0 = all (default: 0)
+  --titles-delay S   seconds between chess.com API requests (default: 0.4)
   --branch NAME      ref to dispatch on (default: master)
   --watch            follow the run with `gh run watch`
   -h, --help         show this help
@@ -55,6 +62,10 @@ while [ $# -gt 0 ]; do
     --temperature)   TEMPERATURE="$2"; shift 2 ;;
     --mcts)          MCTS="$2"; shift 2 ;;
     --time-control)  TIME_CONTROL="$2"; shift 2 ;;
+    --titles)        COLLECT_TITLES="true"; shift ;;
+    --no-titles)     COLLECT_TITLES="false"; shift ;;
+    --titles-limit)  TITLES_LIMIT="$2"; shift 2 ;;
+    --titles-delay)  TITLES_DELAY="$2"; shift 2 ;;
     --branch)        BRANCH="$2"; shift 2 ;;
     --watch)         WATCH=1; shift ;;
     -h|--help)       usage; exit 0 ;;
@@ -71,7 +82,7 @@ case "$TIME_CONTROL" in
 esac
 
 log "dispatching $WORKFLOW on $REPO@$BRANCH"
-log "  sample=$SAMPLE epochs=$EPOCHS games=$GAMES temperature=$TEMPERATURE mcts=$MCTS time-control=$TIME_CONTROL"
+log "  sample=$SAMPLE epochs=$EPOCHS games=$GAMES temperature=$TEMPERATURE mcts=$MCTS time-control=$TIME_CONTROL collect-titles=$COLLECT_TITLES"
 
 gh workflow run "$WORKFLOW" \
   --repo "$REPO" \
@@ -81,7 +92,10 @@ gh workflow run "$WORKFLOW" \
   -f "games=$GAMES" \
   -f "temperature=$TEMPERATURE" \
   -f "mcts=$MCTS" \
-  -f "time-control=$TIME_CONTROL"
+  -f "time-control=$TIME_CONTROL" \
+  -f "collect-titles=$COLLECT_TITLES" \
+  -f "titles-limit=$TITLES_LIMIT" \
+  -f "titles-delay=$TITLES_DELAY"
 
 # the run appears in the list within a few seconds — grab its id
 RUN_ID=""

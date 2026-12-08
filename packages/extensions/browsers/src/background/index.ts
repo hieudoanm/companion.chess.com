@@ -8,16 +8,16 @@ import type { Settings } from '../shared/types';
 import { mergeWithDefaults } from '../settings/storage';
 
 interface StatusMessage {
-  type: 'chess-unlocked:get-status';
+  type: 'chess-com-companion:get-status';
 }
 
 interface SaveMessage {
-  type: 'chess-unlocked:save-settings';
+  type: 'chess-com-companion:save-settings';
   settings: Partial<Settings>;
 }
 
 interface ResetMessage {
-  type: 'chess-unlocked:reset-settings';
+  type: 'chess-com-companion:reset-settings';
 }
 
 type Message = StatusMessage | SaveMessage | ResetMessage;
@@ -42,15 +42,15 @@ const getStatus = async () => {
 
 const handleMessage = async (message: Message): Promise<unknown> => {
   switch (message.type) {
-    case 'chess-unlocked:get-status':
+    case 'chess-com-companion:get-status':
       return getStatus();
-    case 'chess-unlocked:save-settings': {
+    case 'chess-com-companion:save-settings': {
       const current = await loadSettings();
       const next = mergeWithDefaults({ ...current, ...message.settings });
       await saveSettings(next);
       return { ok: true };
     }
-    case 'chess-unlocked:reset-settings':
+    case 'chess-com-companion:reset-settings':
       await resetSettings();
       return { ok: true };
     default:

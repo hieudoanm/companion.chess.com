@@ -1,4 +1,4 @@
-# Roadmap — Chess Unlocked
+# Roadmap — Chess.com Companion
 
 ## 9. Development priorities
 

@@ -16,10 +16,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0E7CD389D978365E533E4A74"
-               BuildableName = "ChessUnlocked.app"
-               BlueprintName = "ChessUnlocked"
-               ReferencedContainer = "container:ChessUnlocked.xcodeproj">
+               BlueprintIdentifier = "4595829107EE1186380372D4"
+               BuildableName = "ChessComCompanion.app"
+               BlueprintName = "ChessComCompanion"
+               ReferencedContainer = "container:ChessComCompanion.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -30,10 +30,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "475593672C9DCFBE2238255E"
-               BuildableName = "ChessUnlockedExtension.appex"
-               BlueprintName = "ChessUnlockedExtension"
-               ReferencedContainer = "container:ChessUnlocked.xcodeproj">
+               BlueprintIdentifier = "E52741E7F48950D8F84D3C9D"
+               BuildableName = "ChessComCompanionExtension.appex"
+               BlueprintName = "ChessComCompanionExtension"
+               ReferencedContainer = "container:ChessComCompanion.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -47,10 +47,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "0E7CD389D978365E533E4A74"
-            BuildableName = "ChessUnlocked.app"
-            BlueprintName = "ChessUnlocked"
-            ReferencedContainer = "container:ChessUnlocked.xcodeproj">
+            BlueprintIdentifier = "4595829107EE1186380372D4"
+            BuildableName = "ChessComCompanion.app"
+            BlueprintName = "ChessComCompanion"
+            ReferencedContainer = "container:ChessComCompanion.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -70,10 +70,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "0E7CD389D978365E533E4A74"
-            BuildableName = "ChessUnlocked.app"
-            BlueprintName = "ChessUnlocked"
-            ReferencedContainer = "container:ChessUnlocked.xcodeproj">
+            BlueprintIdentifier = "4595829107EE1186380372D4"
+            BuildableName = "ChessComCompanion.app"
+            BlueprintName = "ChessComCompanion"
+            ReferencedContainer = "container:ChessComCompanion.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -87,10 +87,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "0E7CD389D978365E533E4A74"
-            BuildableName = "ChessUnlocked.app"
-            BlueprintName = "ChessUnlocked"
-            ReferencedContainer = "container:ChessUnlocked.xcodeproj">
+            BlueprintIdentifier = "4595829107EE1186380372D4"
+            BuildableName = "ChessComCompanion.app"
+            BlueprintName = "ChessComCompanion"
+            ReferencedContainer = "container:ChessComCompanion.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

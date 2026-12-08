@@ -1,4 +1,4 @@
-name: ChessUnlocked
+name: ChessComCompanion
 options:
   bundleIdPrefix: com.hieudoan
   developmentLanguage: en
@@ -10,25 +10,25 @@ settings:
     SWIFT_VERSION: '5.0'
     MACOSX_DEPLOYMENT_TARGET: '13.0'
 targets:
-  ChessUnlocked:
+  ChessComCompanion:
     type: application
     platform: macOS
     sources:
       - path: App
         type: syncedFolder
     dependencies:
-      - target: ChessUnlockedExtension
+      - target: ChessComCompanionExtension
         embed: true
         link: false
         copy:
           destination: plugins
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hieudoan.chess-unlocked
-        PRODUCT_NAME: Chess Unlocked
+        PRODUCT_BUNDLE_IDENTIFIER: com.hieudoan.chess-com-companion
+        PRODUCT_NAME: Chess.com Companion
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
-  ChessUnlockedExtension:
+  ChessComCompanionExtension:
     type: app-extension
     platform: macOS
     sources:
@@ -43,12 +43,12 @@ targets:
           - icons
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hieudoan.chess-unlocked.extension
-        PRODUCT_NAME: Chess Unlocked Extension
+        PRODUCT_BUNDLE_IDENTIFIER: com.hieudoan.chess-com-companion.extension
+        PRODUCT_NAME: Chess.com Companion Extension
         INFOPLIST_FILE: Extension/Info.plist
 schemes:
-  ChessUnlocked:
+  ChessComCompanion:
     build:
       targets:
-        ChessUnlocked: all
-        ChessUnlockedExtension: all
+        ChessComCompanion: all
+        ChessComCompanionExtension: all

@@ -7,7 +7,7 @@ help:
 	@echo ""
 	@echo "  make sync    install Python deps (uv sync)"
 	@echo "  make test    pytest (feature/model unit tests, no dataset)"
-	@echo "  make train   train a bot -> bot.onnx (needs data/players/<user>/)"
+	@echo "  make train   train a bot -> bot.onnx (needs data/games/players/<user>/)"
 	@echo "  make clean   remove caches and artifacts"
 
 sync:

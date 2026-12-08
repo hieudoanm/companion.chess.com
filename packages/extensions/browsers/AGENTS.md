@@ -1,7 +1,7 @@
 # AGENTS.md — packages/extensions/browsers
 
-**Chess Unlocked** — open-source browser extension (Vite + TypeScript, MV2 +
-MV3) that replaces Chess.com premium features with free Lichess.org
+**Chess.com Companion** — open-source browser extension (Vite + TypeScript,
+MV2 + MV3) that replaces Chess.com premium features with free Lichess.org
 alternatives. This file is the agent entry point; the full spec lives in
 `docs/`.
 
@@ -16,7 +16,7 @@ alternatives. This file is the agent entry point; the full spec lives in
   `api.ts`, `importer.ts`
 - `src/settings/`, `src/shared/`, `src/popup/`
 - `dist/v2` — Firefox/legacy MV2 build; `dist/v3` — Chromium MV3 build
-- `download/` — `chess-unlocked-v{2,3}.{zip,xpi,crx}` artifacts
+- `download/` — `chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts
 - `docs/` — spec, architecture, roadmap, commands (index below)
 
 ## Commands
@@ -24,7 +24,7 @@ alternatives. This file is the agent entry point; the full spec lives in
 ```bash
 pnpm install
 make build          # vite x3 + assemble dist/v2 + dist/v3
-make package        # + chess-unlocked-v{2,3}.{zip,xpi,crx}
+make package        # + chess-com-companion-v{2,3}.{zip,xpi,crx}
 pnpm run typecheck  # tsc --noEmit (strict, no any)
 pnpm run test       # vitest, 80% coverage thresholds
 pnpm run lint       # eslint --fix (use lint:check in CI)
@@ -41,9 +41,9 @@ pnpm run format     # prettier
 - PGN extraction in `src/features/game-review/pgn-extractor.ts`, FEN extraction
   in `src/features/opening-explorer/fen-extractor.ts`; other features import
   them.
-- Settings persist via `chrome.storage.sync` under `chessUnlocked.settings`;
+- Settings persist via `chrome.storage.sync` under `chessComCompanion.settings`;
   options page and popup talk to the background worker through
-  `chess-unlocked:*` runtime messages.
+  `chess-com-companion:*` runtime messages.
 - Scope restrictions (no account bypass, no gameplay assistance, no backend) and
   feature-mapping rules are contractual — see `docs/spec.md`.
 - `web-ext lint` on v3 reports expected Firefox-incompat errors; v2 should stay

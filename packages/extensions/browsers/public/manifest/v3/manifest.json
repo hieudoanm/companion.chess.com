@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Chess Unlocked",
+  "name": "Chess.com Companion",
   "version": "0.0.1",
   "description": "Replace Chess.com premium features with free Lichess.org alternatives.",
   "icons": {
@@ -11,7 +11,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Chess Unlocked",
+    "default_title": "Chess.com Companion",
     "default_icon": {
       "16": "icons/16x16.png",
       "32": "icons/32x32.png",

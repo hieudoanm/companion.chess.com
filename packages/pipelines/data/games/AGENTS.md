@@ -1,4 +1,4 @@
-# AGENTS.md — packages/pipelines/data
+# AGENTS.md — packages/pipelines/data/games
 
 chess.com public-API game archive downloader. See `README.md`.
 

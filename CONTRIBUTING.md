@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve companion.chess.com tools. The repo is a pnpm + Turborepo
+Thanks for helping improve Chess.com Companion tools. The repo is a pnpm + Turborepo
 monorepo: a browser extension (`packages/extensions/browsers`) and a
 static-export landing page (`packages/landing`).
 
@@ -33,7 +33,7 @@ commits must follow Conventional Commits (`feat:`, `fix:`, `docs:`, …).
   scripts; feature logic lives in `src/features/<name>/` modules.
 - Lichess URLs are built only in `src/integrations/lichess/urls.ts` — use
   verified URL formats, do not invent params.
-- Release asset names are a contract: `chess-unlocked-v{2,3}.{zip,xpi,crx}`
+- Release asset names are a contract: `chess-com-companion-v{2,3}.{zip,xpi,crx}`
   (see `packages/extensions/browsers/Makefile` and the landing downloads
   page) — keep CI, `scripts/install*.sh`, and the downloads page in sync.
 - `packages/landing` is a static export (`output: "export"`); `basePath`

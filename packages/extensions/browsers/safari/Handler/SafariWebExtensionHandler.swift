@@ -2,7 +2,7 @@ import SafariServices
 import os.log
 
 private let logger = Logger(
-    subsystem: "com.hieudoan.chess-unlocked.extension",
+    subsystem: "com.hieudoan.chess-com-companion.extension",
     category: "SafariWebExtensionHandler"
 )
 

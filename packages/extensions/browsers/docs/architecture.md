@@ -1,4 +1,4 @@
-# Architecture — Chess Unlocked
+# Architecture — Chess.com Companion
 
 ## 7. Architecture
 

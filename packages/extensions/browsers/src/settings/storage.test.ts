@@ -15,7 +15,7 @@ const fakeStorage = (
   return {
     data,
     get: (_keys, cb) =>
-      cb({ 'chessUnlocked.settings': data['chessUnlocked.settings'] }),
+      cb({ 'chessComCompanion.settings': data['chessComCompanion.settings'] }),
     set: (items, cb) => {
       Object.assign(data, items);
       cb?.();
@@ -76,7 +76,7 @@ describe('storage', () => {
 
   it('resets to defaults', async () => {
     const area = fakeStorage({
-      'chessUnlocked.settings': { enabled: false },
+      'chessComCompanion.settings': { enabled: false },
     });
     await resetSettings(area);
     expect(await loadSettings(area)).toEqual(DEFAULT_SETTINGS);

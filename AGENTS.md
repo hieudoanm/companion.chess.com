@@ -1,7 +1,7 @@
-# AGENTS.md — companion.chess.com
+# AGENTS.md — Chess.com Companion
 
 Personal chess hub: a static Next.js site with interactive chess.com stats
-mini-apps and Markdown articles, plus **Chess Unlocked** — an open-source
+mini-apps and Markdown articles, plus **Chess.com Companion** — an open-source
 browser extension that replaces Chess.com premium features with free
 Lichess.org alternatives.
 
@@ -19,7 +19,7 @@ chess.com/
 │   │   ├── md/posts/             # Markdown articles (frontmatter → lib/articles.ts)
 │   │   ├── mars/posts/           # executable .mars notebooks (Python, stdlib only)
 │   │   └── public/               # favicon, logo, og.png, robots/humans/llms.txt
-│   └── extensions/browsers/       # Chess Unlocked (Vite + TypeScript, MV2 + MV3)
+│   └── extensions/browsers/       # Chess.com Companion (Vite + TypeScript, MV2 + MV3)
 │   └── pipelines/                 # Python data/model pipelines (uv projects)
 │       ├── data/                  # download.py — chess.com archive fetcher by username
 │       └── python/                # uv projects (src layout, pytest, Makefile)
@@ -50,7 +50,7 @@ Extension specifics (`packages/extensions/browsers`):
 
 ```bash
 make build          # vite builds + assembles dist/v2 (Firefox MV2) and dist/v3 (Chromium MV3)
-make package        # + download/chess-unlocked-v{2,3}.{zip,xpi,crx}
+make package        # + download/chess-com-companion-v{2,3}.{zip,xpi,crx}
 pnpm run lint:check # eslint without --fix
 ```
 

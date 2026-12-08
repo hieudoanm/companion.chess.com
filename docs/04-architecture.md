@@ -9,16 +9,16 @@
   `md/posts/` (Markdown + frontmatter) and `mars/posts/` (`.mars`
   notebooks); committed JSON payloads feed the mini-apps.
 - **`scripts/`** — `install.sh`/`install-local.sh` fetch or build the
-  `download/chess-unlocked-v{2,3}.{zip,xpi,crx}` artifacts.
+  `download/chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts.
 
 ---
 
 ## Packages
 
-| Package                        | Role                                                            |
-| ------------------------------ | --------------------------------------------------------------- |
-| `packages/extensions/browsers` | Chess Unlocked extension (Vite + TS → dist/v2 MV2, dist/v3 MV3) |
-| `packages/landing`             | Next.js 16 static site (App Router, `output: export`)           |
+| Package                        | Role                                                                 |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `packages/extensions/browsers` | Chess.com Companion extension (Vite + TS → dist/v2 MV2, dist/v3 MV3) |
+| `packages/landing`             | Next.js 16 static site (App Router, `output: export`)                |
 
 ## Extension pipeline
 
@@ -57,5 +57,5 @@ user settings ← chrome.storage.sync (per-feature toggles)
 ## Scripts
 
 `scripts/install*.sh` resolve release artifacts
-`download/chess-unlocked-v{2,3}.{zip,xpi,crx}` — names shared with the
+`download/chess-com-companion-v{2,3}.{zip,xpi,crx}` — names shared with the
 extension Makefile and `packages/landing/src/lib/downloads.ts`.

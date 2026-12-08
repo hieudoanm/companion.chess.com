@@ -1,6 +1,6 @@
 # 11 — Deployment
 
-- **Extension:** `make package` → `download/chess-unlocked-v{2,3}.{zip,
+- **Extension:** `make package` → `download/chess-com-companion-v{2,3}.{zip,
 xpi,crx}` attached to GitHub Releases; `scripts/install.sh` fetches
   prebuilt artifacts, `install-local.sh` builds from source.
 - **Landing:** `pnpm build` → `packages/landing/out` → GitHub Pages at

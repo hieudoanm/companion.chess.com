@@ -16,9 +16,9 @@ const lib = (entry: string, name: string) => ({
 
 export default defineConfig(() => {
   if (ENTRY === 'content')
-    return lib('src/content/index.ts', 'ChessUnlockedContent');
+    return lib('src/content/index.ts', 'ChessComCompanionContent');
   if (ENTRY === 'background')
-    return lib('src/background/index.ts', 'ChessUnlockedBackground');
+    return lib('src/background/index.ts', 'ChessComCompanionBackground');
   return {
     build: {
       outDir: resolve(OUT, 'ui'),

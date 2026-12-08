@@ -2,7 +2,7 @@
   "name": "@companion.chess.com/browser",
   "version": "0.0.1",
   "private": true,
-  "description": "Chess Unlocked - replace Chess.com premium features with free Lichess.org alternatives",
+  "description": "Chess.com Companion - replace Chess.com premium features with free Lichess.org alternatives",
   "scripts": {
     "clean": "rimraf dist .build download",
     "build": "make build",

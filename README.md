@@ -1,23 +1,23 @@
-# companion.chess.com
+# Chess.com Companion
 
 [![CI](https://github.com/hieudoanm/companion.chess.com/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/companion.chess.com/actions/workflows/ci.yaml?branch=master) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Topics: `chess`, `browser-extension`, `lichess`, `webextension`, `typescript`, `vite`
 
-**Chess Unlocked** — an open-source browser extension that replaces Chess.com
+**Chess.com Companion** — an open-source browser extension that replaces Chess.com
 premium features with free [Lichess.org](https://lichess.org) alternatives,
 injected directly into the Chess.com interface.
 
 Use Chess.com for playing; use Lichess for analysis, training, statistics and
 learning.
 
-![companion.chess.com — Chess Unlocked](assets/branding/png/og.png)
+![Chess.com Companion](assets/branding/png/og.png)
 
 **Live demo:** <https://hieudoanm.github.io/companion.chess.com/>
 
 ## Table of Contents
 
-- [companion.chess.com](#companionchesscom)
+- [Chess.com Companion](#chesscom-companion)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
   - [Get Started](#get-started)
@@ -107,15 +107,15 @@ engine analysis on `lichess.org/analysis` is the supported alternative.
   in `src/integrations/lichess/urls.ts` using verified formats (`/analysis/{fen}`,
   `/paste`).
 - **Settings** — popup + options page talk to the background worker through
-  `chess-unlocked:*` runtime messages; preferences persist in
-  `chrome.storage.sync` under `chessUnlocked.settings`.
+  `chess-com-companion:*` runtime messages; preferences persist in
+  `chrome.storage.sync` under `chessComCompanion.settings`.
 
 ## Repository layout
 
 ```text
 packages/
   landing/              # Next.js static site → GitHub Pages at /companion.chess.com
-  extensions/browsers/   # Chess Unlocked (Vite + TypeScript, MV2 + MV3)
+  extensions/browsers/   # Chess.com Companion (Vite + TypeScript, MV2 + MV3)
 crates/                 # Rust workspace — chess.com Wrapped analysis
   chess-com-core/       # public-API game parsing + Wrapped report (wasm-portable)
   chess-com-cli/        # `chess-com` binary (analyze/json/report/export/doctor)
@@ -149,7 +149,7 @@ pnpm run test        # vitest, 80% coverage thresholds
 pnpm run lint        # eslint --fix (lint:check in CI)
 pnpm run format      # prettier
 make build           # vite x3 + assemble dist/v2 + dist/v3
-make package         # + chess-unlocked-v{2,3}.{zip,xpi,crx}
+make package         # + chess-com-companion-v{2,3}.{zip,xpi,crx}
 ```
 
 Shared landing molecules (`Navbar`, `Hero`, `Features`, `CTA`, `Footer`,

@@ -59,7 +59,7 @@ describe('applyMapping', () => {
     const result = applyMapping(document, puzzleMapping, settings());
     expect(result).not.toBeNull();
     const link = document.querySelector<HTMLAnchorElement>(
-      'a.chess-unlocked-link'
+      'a.chess-com-companion-link'
     );
     expect(link?.href).toContain('lichess.org/training');
     expect(link?.target).toBe('_blank');
@@ -71,7 +71,7 @@ describe('applyMapping', () => {
     const s = settings();
     s.features['unlimited-puzzles'] = false;
     expect(applyMapping(document, puzzleMapping, s)).toBeNull();
-    expect(document.querySelector('.chess-unlocked-link')).toBeNull();
+    expect(document.querySelector('.chess-com-companion-link')).toBeNull();
   });
 
   it('does nothing when globally disabled', () => {
@@ -85,7 +85,9 @@ describe('applyMapping', () => {
     document.body.innerHTML = '<nav><a href="/puzzles">Puzzles</a></nav>';
     applyMapping(document, puzzleMapping, settings());
     expect(applyMapping(document, puzzleMapping, settings())).toBeNull();
-    expect(document.querySelectorAll('.chess-unlocked-link')).toHaveLength(1);
+    expect(document.querySelectorAll('.chess-com-companion-link')).toHaveLength(
+      1
+    );
   });
 
   it('intercepts navigation strategy clicks', () => {
@@ -96,7 +98,7 @@ describe('applyMapping', () => {
     };
     applyMapping(document, navMapping, settings());
     const anchor = document.querySelector<HTMLElement>('a[href="/puzzles"]');
-    expect(anchor?.hasAttribute('data-chess-unlocked-feature')).toBe(true);
+    expect(anchor?.hasAttribute('data-chess-com-companion-feature')).toBe(true);
 
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     anchor?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -116,15 +118,17 @@ describe('applyMapping', () => {
     };
     applyMapping(document, enhMapping, settings());
     const anchor = document.querySelector<HTMLElement>('a[href="/puzzles"]');
-    expect(anchor?.hasAttribute('data-chess-unlocked-feature')).toBe(false);
-    expect(document.querySelector('.chess-unlocked-link')).not.toBeNull();
+    expect(anchor?.hasAttribute('data-chess-com-companion-feature')).toBe(
+      false
+    );
+    expect(document.querySelector('.chess-com-companion-link')).not.toBeNull();
   });
 
   it('respects openInNewTab=false', () => {
     document.body.innerHTML = '<nav><a href="/puzzles">Puzzles</a></nav>';
     applyMapping(document, puzzleMapping, settings({ openInNewTab: false }));
     const link = document.querySelector<HTMLAnchorElement>(
-      'a.chess-unlocked-link'
+      'a.chess-com-companion-link'
     );
     expect(link?.target).toBe('_self');
   });
@@ -152,7 +156,7 @@ describe('applyMapping', () => {
     };
     applyMapping(document, reviewMapping, settings());
     const link = document.querySelector<HTMLAnchorElement>(
-      'a.chess-unlocked-link'
+      'a.chess-com-companion-link'
     );
     expect(link?.href).toContain('lichess.org/paste');
 
@@ -192,11 +196,17 @@ describe('applyReplacements / clearReplacements', () => {
       settings()
     );
     expect(applied).toHaveLength(2);
-    expect(document.querySelectorAll('.chess-unlocked-link')).toHaveLength(2);
+    expect(document.querySelectorAll('.chess-com-companion-link')).toHaveLength(
+      2
+    );
 
     clearReplacements(document);
-    expect(document.querySelectorAll('.chess-unlocked-link')).toHaveLength(0);
-    expect(document.querySelector('[data-chess-unlocked-feature]')).toBeNull();
+    expect(document.querySelectorAll('.chess-com-companion-link')).toHaveLength(
+      0
+    );
+    expect(
+      document.querySelector('[data-chess-com-companion-feature]')
+    ).toBeNull();
   });
 
   it('returns empty when disabled', () => {

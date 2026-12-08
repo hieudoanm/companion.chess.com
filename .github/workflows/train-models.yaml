@@ -40,6 +40,16 @@ on:
           - blitz
           - rapid
         default: rapid
+      collect-titles:
+        description: 'Collect chess.com titled players into docslite'
+        type: boolean
+        default: false
+      titles-limit:
+        description: 'Max titled players per title (0 = all)'
+        default: '0'
+      titles-delay:
+        description: 'Seconds between chess.com API requests'
+        default: '0.4'
 
 permissions:
   contents: read
@@ -80,13 +90,13 @@ jobs:
       - name: Cache game archives
         uses: actions/cache@v6.1.0
         with:
-          path: packages/pipelines/data/players
+          path: packages/pipelines/data/games/players
           key: chess-archives-${{ matrix.player }}-${{ github.run_id }}
           restore-keys: |
             chess-archives-${{ matrix.player }}-
 
       - name: Download game archive
-        run: uv run packages/pipelines/data/download.py --player "${{ matrix.player }}"
+        run: uv run packages/pipelines/data/games/download.py --player "${{ matrix.player }}"
 
       - name: Train bot
         working-directory: packages/pipelines/python/chess-bot
@@ -299,4 +309,95 @@ jobs:
           path: |
             packages/pipelines/python/chess-arena/results/
             packages/pipelines/python/chess-arena/evals/
+          retention-days: 7
+
+  # One leg per title — each keeps its own chess-titles-<TITLE>.docslite so
+  # runs resume independently via the cache and a slow title can't starve
+  # the others. titles-merge folds the per-title DBs into one artifact.
+  titles:
+    name: Titles - ${{ matrix.title }}
+    if: inputs.collect-titles
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        title: [GM, IM, FM, CM, NM, WGM, WIM, WFM, WCM, WNM]
+    concurrency:
+      group: ${{ github.workflow }}-titles-${{ matrix.title }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: packages/pipelines/data/titles
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.14
+
+      - name: Install docslite CLI
+        uses: hieudoanm/docslite@master
+
+      - name: Cache title database
+        uses: actions/cache@v6.1.0
+        with:
+          path: packages/pipelines/data/titles/chess-titles-${{ matrix.title }}.docslite
+          key: chess-titles-${{ matrix.title }}-${{ github.run_id }}
+          restore-keys: |
+            chess-titles-${{ matrix.title }}-
+
+      - name: Collect titled players
+        run: >
+          uv run collect.py
+          --titles "${{ matrix.title }}"
+          --limit "${{ inputs.titles-limit || '0' }}"
+          --delay "${{ inputs.titles-delay || '0.4' }}"
+          --db "chess-titles-${{ matrix.title }}.docslite"
+
+      - name: Upload title database
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: chess-titles-${{ matrix.title }}
+          path: packages/pipelines/data/titles/chess-titles-${{ matrix.title }}.docslite
+          retention-days: 7
+
+  titles-merge:
+    name: Titles - Merge docslite
+    needs: titles
+    if: always() && inputs.collect-titles
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install docslite CLI
+        uses: hieudoanm/docslite@master
+
+      - name: Download title databases
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: chess-titles-*
+          path: dbs
+          merge-multiple: true
+
+      - name: Merge into chess-titles.docslite
+        run: |
+          set -euo pipefail
+          for f in dbs/*.docslite; do
+            name=$(basename "$f")
+            echo "importing $name"
+            docslite -d "$f" export > "/tmp/$name.json"
+            docslite -d chess-titles.docslite import "/tmp/$name.json"
+          done
+          docslite -d chess-titles.docslite collections
+
+      - name: Upload merged database
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: chess-titles
+          path: chess-titles.docslite
           retention-days: 7

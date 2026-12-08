@@ -7,7 +7,7 @@ import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 export const metadata: Metadata = {
   title: 'Downloads',
   description:
-    'Download Chess Unlocked — the browser extension that replaces Chess.com premium features with free Lichess.org alternatives — for Chromium and Firefox.',
+    'Download Chess.com Companion — the browser extension that replaces Chess.com premium features with free Lichess.org alternatives — for Chromium and Firefox.',
   alternates: { canonical: '/downloads/' },
 };
 
@@ -21,8 +21,8 @@ const CELLS: DownloadCell[] = [
     icon: PiBrowser,
     desc: 'Chrome, Edge, Brave, Arc — Manifest V3 build.',
     assets: [
-      { label: '.crx', href: `${RELEASES}/chess-unlocked-v3.crx` },
-      { label: '.zip', href: `${RELEASES}/chess-unlocked-v3.zip` },
+      { label: '.crx', href: `${RELEASES}/chess-com-companion-v3.crx` },
+      { label: '.zip', href: `${RELEASES}/chess-com-companion-v3.zip` },
     ],
   },
   {
@@ -30,8 +30,8 @@ const CELLS: DownloadCell[] = [
     icon: PiBrowser,
     desc: 'Firefox and other WebExtensions-compatible browsers — Manifest V2 build.',
     assets: [
-      { label: '.xpi', href: `${RELEASES}/chess-unlocked-v2.xpi` },
-      { label: '.zip', href: `${RELEASES}/chess-unlocked-v2.zip` },
+      { label: '.xpi', href: `${RELEASES}/chess-com-companion-v2.xpi` },
+      { label: '.zip', href: `${RELEASES}/chess-com-companion-v2.zip` },
     ],
   },
   {
@@ -47,7 +47,7 @@ const CELLS: DownloadCell[] = [
 
 const Downloads: FC = () => (
   <DownloadsTemplate
-    title="Download Chess Unlocked"
+    title="Download Chess.com Companion"
     tagline="An open-source browser extension that replaces Chess.com premium features — game review, puzzles, opening explorer, insights — with free Lichess.org alternatives."
     sections={[{ cells: CELLS, cols: 'sm:grid-cols-3' }]}
   />

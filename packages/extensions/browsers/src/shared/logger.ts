@@ -1,4 +1,4 @@
-const PREFIX = '[Chess Unlocked]';
+const PREFIX = '[Chess.com Companion]';
 
 export const log = (...args: unknown[]): void => {
   console.log(PREFIX, ...args);

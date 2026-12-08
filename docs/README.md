@@ -1,4 +1,4 @@
-# companion.chess.com — Product Specification
+# Chess.com Companion — Product Specification
 
 Product strategy · Functional requirements · Architecture · Data model ·
 Delivery roadmap
@@ -30,7 +30,7 @@ Delivery roadmap
 ## 1. Product vision
 
 A personal chess hub: a static Next.js site with interactive chess.com
-stats mini-apps and Markdown articles, plus **Chess Unlocked** — an
+stats mini-apps and Markdown articles, plus **Chess.com Companion** — an
 open-source browser extension that replaces Chess.com premium features
 with free Lichess.org alternatives, injected into the Chess.com UI.
 
@@ -58,7 +58,7 @@ See [`01-requirements.md`](01-requirements.md).
 
 1. On chess.com, click a premium entry point (Gold puzzles, Platinum
    review, Diamond insights).
-2. Chess Unlocked offers the free Lichess equivalent with FEN/PGN context.
+2. Chess.com Companion offers the free Lichess equivalent with FEN/PGN context.
 
 ### Journey B — Read/browse the hub
 
@@ -69,7 +69,7 @@ See [`01-requirements.md`](01-requirements.md).
 | Surface                        | Purpose                                                                    |
 | ------------------------------ | -------------------------------------------------------------------------- |
 | `packages/landing`             | Next.js 16 static site: `/`, `/apps/[slug]`, `/posts/[slug]`, `/downloads` |
-| `packages/extensions/browsers` | Chess Unlocked — Vite + TS, MV2 + MV3 builds                               |
+| `packages/extensions/browsers` | Chess.com Companion — Vite + TS, MV2 + MV3 builds                          |
 | `scripts/`                     | install.sh / install-local.sh for the extension                            |
 
 ## 7. Technical architecture

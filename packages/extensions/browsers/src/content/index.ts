@@ -41,7 +41,7 @@ const init = async (): Promise<void> => {
   startSpaWatcher(rescan);
   if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'sync' && 'chessUnlocked.settings' in changes) {
+      if (area === 'sync' && 'chessComCompanion.settings' in changes) {
         void refreshSettings().then(scan);
       }
     });

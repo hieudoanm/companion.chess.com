@@ -1,4 +1,4 @@
-## Chess Unlocked — latest build
+## Chess.com Companion — latest build
 
 A free, open-source browser extension that unlocks Chess.com premium
 features — analysis board arrows, move classifications and game review
@@ -7,10 +7,10 @@ telemetry.
 
 ### Downloads
 
-| Browser                | Assets                                                                                                                                                                                                                                                                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Chromium (MV3)         | [chess-unlocked-v3.crx](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-unlocked-v3.crx) · [chess-unlocked-v3.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-unlocked-v3.zip) · [chess-unlocked-v3.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-unlocked-v3.xpi) |
-| Firefox / legacy (MV2) | [chess-unlocked-v2.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-unlocked-v2.xpi) · [chess-unlocked-v2.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-unlocked-v2.zip)                                                                                                                            |
+| Browser                | Assets                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chromium (MV3)         | [chess-com-companion-v3.crx](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v3.crx) · [chess-com-companion-v3.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v3.zip) · [chess-com-companion-v3.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v3.xpi) |
+| Firefox / legacy (MV2) | [chess-com-companion-v2.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v2.xpi) · [chess-com-companion-v2.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v2.zip)                                                                                                                                      |
 
 Or install from the command line:
 
@@ -21,11 +21,11 @@ curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.chess.com/maste
 
 ### Install
 
-- **Chrome/Edge/Brave** — drag `chess-unlocked-v3.crx` onto
-  `chrome://extensions`, or unzip `chess-unlocked-v3.zip` and
+- **Chrome/Edge/Brave** — drag `chess-com-companion-v3.crx` onto
+  `chrome://extensions`, or unzip `chess-com-companion-v3.zip` and
   _Load unpacked_.
 - **Firefox** — open `about:debugging` → _This Firefox_ → _Load Temporary
-  Add-on_ → pick `chess-unlocked-v2.xpi`.
+  Add-on_ → pick `chess-com-companion-v2.xpi`.
 
 ### Links
 

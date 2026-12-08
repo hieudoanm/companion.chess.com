@@ -105,13 +105,13 @@ jobs:
         run: pnpm exec web-ext lint --source-dir dist/v2
 
       # dist/v2 + dist/v3 are already built — package them as
-      # download/chess-unlocked-v{2,3}.{zip,xpi,crx}.
+      # download/chess-com-companion-v{2,3}.{zip,xpi,crx}.
       - name: Package extension artifacts
         working-directory: packages/extensions/browsers
         run: make zip xpi crx
 
-      # Requires macOS + Xcode — produces download/chess-unlocked-safari.zip
-      # (Chess Unlocked.app with the .appex in PlugIns, ad-hoc signed).
+      # Requires macOS + Xcode — produces download/chess-com-companion-safari.zip
+      # (Chess.com Companion.app with the .appex in PlugIns, ad-hoc signed).
       - name: Package Safari extension
         working-directory: packages/extensions/browsers
         run: make safari
@@ -148,7 +148,7 @@ jobs:
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           git push origin :refs/tags/latest || true
           gh release create latest dist/* \
-            --title "companion.chess.com tools (latest)" \
+            --title "Chess.com Companion tools (latest)" \
             --notes-file RELEASE.md \
             --latest
 

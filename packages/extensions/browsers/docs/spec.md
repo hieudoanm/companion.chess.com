@@ -1,4 +1,4 @@
-# Chess Unlocked — specification
+# Chess.com Companion — specification
 
 ## Overview
 

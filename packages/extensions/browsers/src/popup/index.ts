@@ -91,7 +91,7 @@ const render = (status: StatusResponse, pageType: PageType): void => {
         const features = { ...status.settings.features };
         features[input.dataset.feature as FeatureId] = input.checked;
         void send({
-          type: 'chess-unlocked:save-settings',
+          type: 'chess-com-companion:save-settings',
           settings: { features },
         });
       });
@@ -100,7 +100,7 @@ const render = (status: StatusResponse, pageType: PageType): void => {
     .querySelector<HTMLInputElement>('#focusMode')
     ?.addEventListener('change', (e) => {
       void send({
-        type: 'chess-unlocked:save-settings',
+        type: 'chess-com-companion:save-settings',
         settings: { focusMode: (e.target as HTMLInputElement).checked },
       });
     });
@@ -116,7 +116,7 @@ const init = async (): Promise<void> => {
   });
   const pageType: PageType = tab?.url ? detectPageType(tab.url) : 'other';
   const status = await send<StatusResponse>({
-    type: 'chess-unlocked:get-status',
+    type: 'chess-com-companion:get-status',
   });
   render(status, pageType);
 };

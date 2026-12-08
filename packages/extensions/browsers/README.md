@@ -1,4 +1,4 @@
-# Chess Unlocked
+# Chess.com Companion
 
 A browser extension that replaces Chess.com premium features with free
 [Lichess.org](https://lichess.org) alternatives. Use Chess.com for playing; use
@@ -41,7 +41,7 @@ make build        # produces dist/v2 (Firefox/legacy) and dist/v3 (MV3)
 make package      # zip + xpi + crx → download/
 ```
 
-Artifacts: `chess-unlocked-v{2,3}.{zip,xpi,crx}` in `download/`.
+Artifacts: `chess-com-companion-v{2,3}.{zip,xpi,crx}` in `download/`.
 
 ## Develop
 
@@ -81,7 +81,7 @@ there when Chess.com changes its markup.
 
 ### Settings
 
-Stored in `chrome.storage.sync` under `chessUnlocked.settings`: `enabled`,
+Stored in `chrome.storage.sync` under `chessComCompanion.settings`: `enabled`,
 per-feature toggles, `strategy` (`button` vs `navigation`), `openInNewTab`,
 `transferContext` (PGN/FEN transfer).
 

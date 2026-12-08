@@ -29,7 +29,7 @@ from .games import (
 from .inference import OnnxPolicy
 from .features import legal_mask, move_to_index
 
-DEFAULT_DATA = Path(__file__).resolve().parents[4] / "data" / "players"
+DEFAULT_DATA = Path(__file__).resolve().parents[4] / "data" / "games" / "players"
 
 
 def default_games(player: str) -> Path:
@@ -345,7 +345,7 @@ def main() -> None:
         p.add_argument(
             "--games",
             default=None,
-            help="games.pgn path (default: ../../data/players/<user>/games.pgn)",
+            help="games.pgn path (default: ../../data/games/players/<user>/games.pgn)",
         )
         p.add_argument("--limit", type=int, default=0, help="max positions")
         p.add_argument(

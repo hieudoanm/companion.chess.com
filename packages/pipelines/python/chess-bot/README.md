@@ -5,8 +5,8 @@ move-policy model exported as **ONNX**, mimicking that player's style.
 
 ## Pipeline
 
-1. `../../data/download.py --player <user>` — fetches monthly archives
-   into `../../data/players/<user>/` (`games.pgn` is the canonical record)
+1. `../../data/games/download.py --player <user>` — fetches monthly archives
+   into `../../data/games/players/<user>/` (`games.pgn` is the canonical record)
 2. `chess-bot stats --player <user>` — dataset report (games, positions,
    unique positions/moves, colour split, top moves)
 3. `chess-bot baseline --player <user>` — statistical reference models
