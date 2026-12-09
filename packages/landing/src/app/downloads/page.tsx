@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { FC } from 'react';
-import { PiBrowser, PiGithubLogo } from 'react-icons/pi';
+import { PiBrowser, PiGoogleChromeLogo } from 'react-icons/pi';
+import { FaFirefox, FaSafari } from 'react-icons/fa';
 import DownloadsTemplate from '@/components/templates/DownloadsTemplate';
 import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 
@@ -13,12 +14,11 @@ export const metadata: Metadata = {
 
 const REPO = 'https://github.com/hieudoanm/companion.chess.com';
 const RELEASES = `${REPO}/releases/latest/download`;
-const EXTENSION = `${REPO}/tree/master/packages/extensions/browsers`;
-
+const RELEASE_PAGE = `${REPO}/releases/latest`;
 const CELLS: DownloadCell[] = [
   {
     name: 'Chromium',
-    icon: PiBrowser,
+    icon: PiGoogleChromeLogo,
     desc: 'Chrome, Edge, Brave, Arc — Manifest V3 build.',
     assets: [
       { label: '.crx', href: `${RELEASES}/chess-com-companion-v3.crx` },
@@ -27,7 +27,7 @@ const CELLS: DownloadCell[] = [
   },
   {
     name: 'Firefox',
-    icon: PiBrowser,
+    icon: FaFirefox,
     desc: 'Firefox and other WebExtensions-compatible browsers — Manifest V2 build.',
     assets: [
       { label: '.xpi', href: `${RELEASES}/chess-com-companion-v2.xpi` },
@@ -35,12 +35,14 @@ const CELLS: DownloadCell[] = [
     ],
   },
   {
-    name: 'Source',
-    icon: PiGithubLogo,
-    desc: 'Build it yourself — make package produces the same artifacts.',
+    name: 'Safari',
+    icon: FaSafari,
+    desc: 'Safari — WebExtension build for macOS.',
     assets: [
-      { label: 'Repository', href: EXTENSION },
-      { label: 'Latest release', href: `${REPO}/releases/latest` },
+      {
+        label: '.zip',
+        href: `${RELEASES}/chess-com-companion-safari.zip`,
+      },
     ],
   },
 ];
@@ -49,7 +51,15 @@ const Downloads: FC = () => (
   <DownloadsTemplate
     title="Download Chess.com Companion"
     tagline="An open-source browser extension that replaces Chess.com premium features — game review, puzzles, opening explorer, insights — with free Lichess.org alternatives."
-    sections={[{ cells: CELLS, cols: 'sm:grid-cols-3' }]}
+    releaseUrl={RELEASE_PAGE}
+    sections={[
+      {
+        icon: PiBrowser,
+        title: 'Browsers Extensions',
+        cells: CELLS,
+        dropdown: true,
+      },
+    ]}
   />
 );
 
