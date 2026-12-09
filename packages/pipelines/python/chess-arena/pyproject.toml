@@ -3,7 +3,7 @@ name = "chess-arena"
 version = "0.0.1"
 description = "chess.com mimic-bot arena — pit two ONNX policy models against each other"
 readme = "README.md"
-requires-python = "==3.14.10"
+requires-python = "==3.15.3"
 dependencies = [
     "python-chess==1.999",
     "numpy==2.5.5",
