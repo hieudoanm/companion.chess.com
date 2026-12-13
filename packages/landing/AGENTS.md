@@ -39,7 +39,7 @@ pnpm run typecheck
 - `basePath`/`assetPrefix` are `/companion.chess.com` in production builds;
   `next/link` and metadata get it automatically, raw `<img src>` paths must
   include it (see the `LOGO` constant in `layout.tsx`).
-- Themes are `data-theme="chesscom-light"`/`"chesscom-dark"` on `<html>`; the
+- Themes are `data-theme="chesscom-light"`/`"chesscom-light"` on `<html>`; the
   init script in `layout.tsx` must stay in sync with `ThemeToggle`'s storage key
   (`chesscom-theme`) and theme names.
 - Fonts: Inter via `next/font`; mono stack for terminal/code only.
