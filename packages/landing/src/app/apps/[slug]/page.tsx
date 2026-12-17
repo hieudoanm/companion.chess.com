@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { NextPage } from 'next';
 import { APPS, getApp } from '@/app/apps/apps';
-import { getArticleByName } from '@/lib/articles';
 
 interface AppPageProps {
   params: Promise<{ slug: string }>;
@@ -36,7 +35,6 @@ const AppPage: NextPage<AppPageProps> = async ({ params }) => {
   const app = getApp(slug);
   if (!app) notFound();
   const { Component } = app;
-  const article = getArticleByName(slug);
 
   return (
     <>
@@ -53,18 +51,11 @@ const AppPage: NextPage<AppPageProps> = async ({ params }) => {
           <p className="text-base-content/60 mt-2 max-w-3xl text-sm">
             {app.description}
           </p>
-          {article && (
-            <p className="mt-3 text-sm">
-              <Link
-                href={`/posts/${article.slug}/`}
-                className="text-primary hover:underline">
-                Read the writeup — {article.title} →
-              </Link>
-            </p>
-          )}
         </header>
       </div>
-      <Component />
+      <main className="mx-auto w-full max-w-6xl px-5 py-8">
+        <Component />
+      </main>
     </>
   );
 };

@@ -277,7 +277,7 @@
     {
       "id": "cell-30",
       "cell_type": "markdown",
-      "source": "## Export payloads\n\nThree artefacts: `*_games.csv` (one row per titled-opponent game),\n`*_games.json` + `*_opponents.json` (the raw records), and\n`*_stats.json` — the aggregated payload that feeds\n`/apps/versus-masters/`. All written under `data/` next to the notebook.",
+      "source": "## Export payloads\n\nThree artefacts: `*_games.csv` (one row per titled-opponent game),\n`*_games.json` + `*_opponents.json` (the raw records), and\n`*_stats.json` — the aggregated payload that feeds\n`/visualisation/versus-masters/`. All written under `data/` next to the notebook.",
       "metadata": {},
       "outputs": []
     },
@@ -317,7 +317,7 @@
     {
       "id": "cell-34",
       "cell_type": "markdown",
-      "source": "## How it works\n\n- `GET /titled/{title}` lists every player holding each FIDE-style title.\n- Each monthly archive is fetched as PGN (`{archive}/pgn`) and parsed into\n  per-game header tags; games against titled opponents are kept.\n- W/D/L is derived from the PGN `Result` tag and the player's colour;\n  speed comes from `TimeControl`, openings from `ECO`.\n- The payload feeds the interactive `/apps/versus-masters/` page on this site; the\n  original script is `page/mini-apps/chess/versus-masters/versus.py` in\n  the profile repo.",
+      "source": "## How it works\n\n- `GET /titled/{title}` lists every player holding each FIDE-style title.\n- Each monthly archive is fetched as PGN (`{archive}/pgn`) and parsed into\n  per-game header tags; games against titled opponents are kept.\n- W/D/L is derived from the PGN `Result` tag and the player's colour;\n  speed comes from `TimeControl`, openings from `ECO`.\n- The payload feeds the interactive `/visualisation/versus-masters/` page on this site; the\n  original script is `page/mini-apps/chess/versus-masters/versus.py` in\n  the profile repo.",
       "metadata": {},
       "outputs": []
     }

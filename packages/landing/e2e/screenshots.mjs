@@ -46,8 +46,13 @@ const BASE_PATH = '/companion.chess.com';
 const PAGES = [
   { path: '/', name: 'home' },
   { path: '/apps', name: 'apps' },
+  { path: '/apps/blind-chess', name: 'blind-chess' },
+  { path: '/apps/square-colours', name: 'square-colours' },
+  { path: '/apps/piece-tours', name: 'piece-tours' },
+  { path: '/visualisation', name: 'visualisation' },
+  { path: '/visualisation/rivalries', name: 'rivalries' },
   { path: '/downloads', name: 'downloads' },
-  { path: '/posts', name: 'posts' },
+  { path: '/blog', name: 'blog' },
 ];
 
 const VIEWPORT = { width: 1600, height: 900 }; // 16:9

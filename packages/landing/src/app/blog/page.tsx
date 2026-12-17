@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { NextPage } from 'next';
 import type { FC } from 'react';
-import { getApp } from '@/app/apps/apps';
+import { getApp } from '@/app/visualisation/apps';
 import {
   articleLang,
   getArticles,
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: 'Blog',
   description:
     'Chess statistics and mini-apps built on the public chess.com API, written up as markdown and shipped as runnable Mars notebooks.',
-  alternates: { canonical: '/posts/' },
+  alternates: { canonical: '/blog/' },
 };
 
 const KIND_LABEL: Record<string, string> = {
@@ -83,7 +83,7 @@ const PostRow: FC<{ article: Article }> = ({ article }) => {
   const lang = articleLang(article);
   return (
     <Link
-      href={`/posts/${article.slug}/`}
+      href={`/blog/${article.slug}/`}
       className="group hover:bg-base-200/50 -mx-3 flex flex-col gap-1 rounded-xl px-3 py-4 transition-colors">
       <span className="flex flex-wrap items-baseline gap-x-3">
         <span className="group-hover:text-primary text-base font-bold">
@@ -131,7 +131,7 @@ const BlogPage: NextPage = () => {
         <h1 className="mt-2 text-3xl font-bold">Chess writeups</h1>
         <p className="text-base-content/60 mt-3">
           Technical writeups for the interactive{' '}
-          <Link href="/apps/" className="text-primary hover:underline">
+          <Link href="/visualisation/" className="text-primary hover:underline">
             mini-apps
           </Link>{' '}
           — each series ships as runnable Mars notebooks in both Python and

@@ -39,7 +39,7 @@ with free Lichess.org alternatives, injected into the Chess.com UI.
 | Persona          | Primary need                    | Desired outcome                         |
 | ---------------- | ------------------------------- | --------------------------------------- |
 | Chess.com player | Premium features without paying | Lichess equivalents inline on chess.com |
-| Reader           | Chess articles and stats        | `/posts`, `/apps` on the hub site       |
+| Reader           | Chess articles and stats        | `/blog`, `/apps` on the hub site        |
 | Developer        | Reuse the extension/site        | MIT-licensed, documented source         |
 
 ## 3. Scope and priorities
@@ -62,15 +62,15 @@ See [`01-requirements.md`](01-requirements.md).
 
 ### Journey B — Read/browse the hub
 
-1. Visit `/` → pick an app under `/apps` or an article under `/posts`.
+1. Visit `/` → pick an app under `/apps` or an article under `/blog`.
 
 ## 6. Application surface
 
-| Surface                        | Purpose                                                                    |
-| ------------------------------ | -------------------------------------------------------------------------- |
-| `packages/landing`             | Next.js 16 static site: `/`, `/apps/[slug]`, `/posts/[slug]`, `/downloads` |
-| `packages/extensions/browsers` | Chess.com Companion — Vite + TS, MV2 + MV3 builds                          |
-| `scripts/`                     | install.sh / install-local.sh for the extension                            |
+| Surface                        | Purpose                                                                                            |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `packages/landing`             | Next.js 16 static site: `/`, `/apps/[slug]`, `/visualisation/[slug]`, `/blog/[slug]`, `/downloads` |
+| `packages/extensions/browsers` | Chess.com Companion — Vite + TS, MV2 + MV3 builds                                                  |
+| `scripts/`                     | install.sh / install-local.sh for the extension                                                    |
 
 ## 7. Technical architecture
 
@@ -78,7 +78,7 @@ See [`04-architecture.md`](04-architecture.md) .
 
 ## 8. Current implementation status
 
-Landing site live with apps/posts/downloads; extension ships MV2+MV3
+Landing site live with apps/blog/downloads; extension ships MV2+MV3
 builds with `make build`/`make package`; CI deploys Pages and release
 artifacts.
 

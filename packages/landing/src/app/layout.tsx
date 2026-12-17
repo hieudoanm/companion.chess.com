@@ -21,7 +21,8 @@ const LOGO =
 
 const NAV_LINKS = [
   { label: 'Apps', href: '/apps/' },
-  { label: 'Blog', href: '/posts/' },
+  { label: 'Visualisations', href: '/visualisation/' },
+  { label: 'Blog', href: '/blog/' },
   { label: 'Downloads', href: '/downloads/' },
 ];
 

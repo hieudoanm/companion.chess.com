@@ -12,10 +12,11 @@ protocol and the static site routes.
 
 ## Site routes
 
-| Route           | Content                                   |
-| --------------- | ----------------------------------------- |
-| `/`             | Home                                      |
-| `/apps/[slug]`  | Mini-app (slug registry in `apps.ts`)     |
-| `/posts/[slug]` | Markdown article                          |
-| `/downloads`    | Extension install page                    |
-| `/sitemap.xml`  | Generated sitemap                         |
+| Route                   | Content                                                   |
+| ----------------------- | --------------------------------------------------------- |
+| `/`                     | Home                                                      |
+| `/apps/[slug]`          | Practice app (registry `src/app/apps/apps.ts`)            |
+| `/visualisation/[slug]` | Stats mini-app (registry `src/app/visualisation/apps.ts`) |
+| `/blog/[slug]`          | Markdown article                                          |
+| `/downloads`            | Extension install page                                    |
+| `/sitemap.xml`          | Generated sitemap                                         |

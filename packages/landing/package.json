@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@tailwindcss/typography": "0.5.20",
+    "chess.js": "^1.4.0",
     "daisyui": "5.8.3",
     "highlight.js": "11.13.0",
     "html-to-image": "1.11.13",
@@ -26,7 +27,8 @@
     "react-markdown": "10.1.0",
     "rehype-highlight": "7.0.2",
     "rehype-slug": "6.0.0",
-    "remark-gfm": "4.0.1"
+    "remark-gfm": "4.0.1",
+    "stockfish.js": "10.0.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.5",

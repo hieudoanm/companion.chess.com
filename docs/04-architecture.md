@@ -5,8 +5,8 @@
   Lichess actions; `MutationObserver` keeps it alive across SPA navigations.
   Builds emit `dist/v2` (MV2/Firefox) and `dist/v3` (MV3/Chromium).
 - **`packages/landing`** — Next.js 16 App Router static export. Routes:
-  `/`, `/apps/[slug]`, `/posts/[slug]`, `/downloads`. Content lives in
-  `md/posts/` (Markdown + frontmatter) and `mars/posts/` (`.mars`
+  `/`, `/apps/[slug]`, `/visualisation/[slug]`, `/blog/[slug]`, `/downloads`. Content lives in
+  `md/blog/` (Markdown + frontmatter) and `mars/posts/` (`.mars`
   notebooks); committed JSON payloads feed the mini-apps.
 - **`scripts/`** — `install.sh`/`install-local.sh` fetch or build the
   `download/chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts.

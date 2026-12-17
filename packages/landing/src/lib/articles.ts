@@ -12,7 +12,7 @@ export interface Article {
   content: string;
 }
 
-const articlesDirectory = path.join(process.cwd(), 'md', 'posts');
+const articlesDirectory = path.join(process.cwd(), 'md', 'blog');
 const articleFilePattern = /^[a-z0-9-]+\.md$/i;
 
 const unquote = (value: string): string => value.replace(/^['"]+|['"]+$/g, '');

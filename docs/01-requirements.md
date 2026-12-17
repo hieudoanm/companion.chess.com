@@ -15,7 +15,7 @@
   transfer control.
 - **FR-6** Dual builds: MV3 (Chrome/Edge) and MV2 (Firefox) from one
   TypeScript source.
-- **FR-7** Landing site: home, `/apps/[slug]` mini-apps, `/posts/[slug]`
+- **FR-7** Landing site: home, `/visualisation/[slug]` stats mini-apps, `/apps/[slug]` practice tools, `/blog/[slug]`
   articles, `/downloads` with install instructions.
 
 ## Non-functional requirements

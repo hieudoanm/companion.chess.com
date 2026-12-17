@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { NextPage } from 'next';
-import Markdown from '@/components/posts/Markdown';
-import { getApp } from '@/app/apps/apps';
+import Markdown from '@/components/blog/Markdown';
+import { getApp } from '@/app/visualisation/apps';
 import { getArticle, getArticles } from '@/lib/articles';
 
 interface PostPageProps {
@@ -23,7 +23,7 @@ export async function generateMetadata({
   return {
     title: article.title,
     description: article.description,
-    alternates: { canonical: `/posts/${article.slug}/` },
+    alternates: { canonical: `/blog/${article.slug}/` },
     openGraph: {
       title: `${article.title} — Chess.com Companion`,
       description: article.description,
@@ -50,7 +50,7 @@ const PostPage: NextPage<PostPageProps> = async ({ params }) => {
     <>
       <div className="border-base-300 border-b">
         <div className="text-base-content/60 mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-5 pt-8 pb-4 text-sm sm:px-8">
-          <Link href="/posts/" className="text-primary hover:underline">
+          <Link href="/blog/" className="text-primary hover:underline">
             Blog
           </Link>
           <span aria-hidden="true">/</span>
@@ -72,7 +72,7 @@ const PostPage: NextPage<PostPageProps> = async ({ params }) => {
           {app && (
             <p className="mt-3 text-sm">
               <Link
-                href={`/apps/${app.slug}/`}
+                href={`/visualisation/${app.slug}/`}
                 className="text-primary hover:underline">
                 See the interactive app — {app.title} →
               </Link>

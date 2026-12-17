@@ -6,7 +6,7 @@ import { APPS } from '@/app/apps/apps';
 export const metadata: Metadata = {
   title: 'Apps',
   description:
-    'Interactive chess statistics built on the public chess.com API — rivalries, records against titled players, and a full insights dashboard.',
+    'Interactive chess practice tools that run entirely in your browser — blindfold chess and more, no accounts and no uploads.',
   alternates: { canonical: '/apps/' },
 };
 
@@ -16,12 +16,12 @@ const AppsPage: NextPage = () => (
       <p className="text-primary text-sm font-semibold tracking-wider uppercase">
         Apps
       </p>
-      <h1 className="mt-2 text-3xl font-bold">Chess mini-apps</h1>
+      <h1 className="mt-2 text-3xl font-bold">Chess practice tools</h1>
       <p className="text-base-content/60 mt-3 max-w-2xl">
-        Interactive reports generated from public chess.com game archives — each
-        one also ships as a runnable Mars notebook, written up in the{' '}
-        <Link href="/posts/" className="text-primary hover:underline">
-          blog
+        Interactive tools that run entirely in your browser — nothing is
+        uploaded. Looking for stats dashboards? Check the{' '}
+        <Link href="/visualisation/" className="text-primary hover:underline">
+          visualisations
         </Link>
         .
       </p>
@@ -34,7 +34,7 @@ const AppsPage: NextPage = () => (
             className="card border-base-300 hover:border-primary/60 bg-base-100 group flex h-full flex-col rounded-2xl border p-5 transition-colors">
             <div className="mb-3 flex items-center justify-between">
               <span className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-xl text-lg font-black">
-                {app.title.replace(/^chess\.com /, '').charAt(0)}
+                {app.title.charAt(0)}
               </span>
               <span className="text-primary text-sm font-semibold opacity-0 transition-opacity group-hover:opacity-100">
                 Open →

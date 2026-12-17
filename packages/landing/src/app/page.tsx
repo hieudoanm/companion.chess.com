@@ -6,6 +6,7 @@ import Hero from '@/components/molecules/Hero';
 import SectionHead from '@/components/molecules/SectionHead';
 import {
   PiArrowRight,
+  PiBrain,
   PiChartLine,
   PiEye,
   PiMedal,
@@ -28,7 +29,7 @@ const APPS = [
   {
     icon: PiUsers,
     title: 'Rivalries',
-    href: '/apps/rivalries/',
+    href: '/visualisation/rivalries/',
     description:
       'Who you play the most on chess.com — most played, best score, worst matchups, and dead heats across every opponent.',
     stat: `${rivalries.opponents.toLocaleString('en-US')} opponents tracked`,
@@ -36,7 +37,7 @@ const APPS = [
   {
     icon: PiMedal,
     title: 'Versus Masters',
-    href: '/apps/versus-masters/',
+    href: '/visualisation/versus-masters/',
     description:
       'Your record against titled players — broken down by title, opening, time control, and game-by-game.',
     stat: `${versus.games.length} games vs masters · ${Math.round(versus.totals.score * 100)}% score`,
@@ -44,7 +45,7 @@ const APPS = [
   {
     icon: PiChartLine,
     title: 'Insights',
-    href: '/apps/insights/',
+    href: '/visualisation/insights/',
     description:
       'A chess.com/lichess-style insights dashboard — strengths, weaknesses, accuracy, openings, time-of-day, style and country splits, rating history, form and streaks.',
     stat: `${insights.totals.games.toLocaleString('en-US')} games analysed · ${Object.keys(insights.ratings).length} ratings`,
@@ -52,10 +53,18 @@ const APPS = [
   {
     icon: PiEye,
     title: 'Stalkers',
-    href: '/apps/stalkers/',
+    href: '/visualisation/stalkers/',
     description:
       'An opponent scouting report — opening repertoire, nemesis detection, time trouble, psychological profile and a predictability score.',
     stat: `${Math.round(stalkers.predictability.score)}/100 predictability score`,
+  },
+  {
+    icon: PiBrain,
+    title: 'Blind Chess',
+    href: '/apps/blind-chess/',
+    description:
+      'Practice blindfold chess in the browser — play both sides from memory with SAN or UCI moves and export the PGN.',
+    stat: 'runs fully client-side',
   },
 ];
 
@@ -223,7 +232,7 @@ const HomePage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="Mini-apps"
-          description="Interactive reports generated from my chess.com history — every number links back to real games."
+          description="Interactive reports and practice tools — stats generated from my chess.com history, plus games you can play right here."
         />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {APPS.map((app) => (

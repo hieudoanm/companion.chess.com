@@ -28,10 +28,10 @@ cd packages/extensions/browsers && make build && make package
 
 ## Content workflow
 
-- Articles: add Markdown under `packages/landing/md/posts/` with
+- Articles: add Markdown under `packages/landing/md/blog/` with
   frontmatter; `lib/articles.ts` picks it up.
 - Mini-apps: update the committed JSON payload + registry in
-  `src/app/apps/apps.ts`.
+  `src/app/visualisation/apps.ts` (stats) / `src/app/apps/apps.ts` (practice).
 - Mars notebooks: run `.mars` files to regenerate data payloads.
 
 ## Selector maintenance

@@ -3,7 +3,7 @@
 - **Landing** — shared `hieudoanm/*` molecule set (Navbar, Hero, Features,
   CTA, Footer — byte-identical across repos); DaisyUI `chesscom`/
   `chesscom-dark` themes; Inter via `next/font`.
-- **Mini-apps** — interactive stats widgets under `/apps/[slug]` backed by
+- **Mini-apps** — interactive stats widgets under `/visualisation/[slug]` backed by
   committed JSON payloads (no runtime fetching).
 - **Articles** — `Markdown.tsx` react-markdown renderer with
   frontmatter-driven titles/dates/tags.

@@ -123,7 +123,7 @@ crates/                 # Rust workspace — chess.com Wrapped analysis
 ```
 
 - `packages/landing` — marketing page, downloads page, and Markdown articles
-  (`md/posts/`) plus executable `.mars` notebooks (`mars/posts/`). Static
+  (`md/blog/`) plus executable `.mars` notebooks (`mars/posts/`). Static
   export only; `basePath`/`assetPrefix` are `/companion.chess.com` in production.
 - `packages/extensions/browsers` — the extension itself (see its
   [`README.md`](packages/extensions/browsers/README.md) and `AGENTS.md`).

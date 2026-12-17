@@ -255,7 +255,7 @@
     {
       "id": "cell-31",
       "cell_type": "markdown",
-      "source": "## Build and write the payload\n\nThe final `*_rivalries.json` assembles the profile, the three callouts,\nboth score tables and the most-played table into one document. This is\nthe file the `/apps/rivalries/` mini-app consumes — kept next to the\nnotebook under `data/` (gitignored; the curated copy lives in\n`src/components/apps/rivalries/`).",
+      "source": "## Build and write the payload\n\nThe final `*_rivalries.json` assembles the profile, the three callouts,\nboth score tables and the most-played table into one document. This is\nthe file the `/visualisation/rivalries/` mini-app consumes — kept next to the\nnotebook under `data/` (gitignored; the curated copy lives in\n`src/components/visualisation/rivalries/`).",
       "metadata": {},
       "outputs": []
     },
@@ -295,7 +295,7 @@
     {
       "id": "cell-35",
       "cell_type": "markdown",
-      "source": "## How it works\n\n- `GET /player/{user}/games/archives` lists monthly archive URLs.\n- Each archive's JSON games are scanned in parallel; every game is\n  classified win/draw/loss from both players' `result` fields.\n- Opponents are aggregated, ranked by games played and by score (min\n  `MIN_GAMES` games), then enriched via `GET /player/{opponent}` for\n  title/avatar/name.\n\nThe interactive version lives at `/apps/rivalries/` on this site; the original\nscript is `page/mini-apps/chess/rivalries/rivalries.py` in the profile repo.",
+      "source": "## How it works\n\n- `GET /player/{user}/games/archives` lists monthly archive URLs.\n- Each archive's JSON games are scanned in parallel; every game is\n  classified win/draw/loss from both players' `result` fields.\n- Opponents are aggregated, ranked by games played and by score (min\n  `MIN_GAMES` games), then enriched via `GET /player/{opponent}` for\n  title/avatar/name.\n\nThe interactive version lives at `/visualisation/rivalries/` on this site; the original\nscript is `page/mini-apps/chess/rivalries/rivalries.py` in the profile repo.",
       "metadata": {},
       "outputs": []
     }

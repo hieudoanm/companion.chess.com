@@ -13,10 +13,11 @@
 
 ## Landing site
 
-| Feature         | Description                                   |
-| --------------- | --------------------------------------------- |
-| Home            | Hero + feature highlights + terminal demo     |
-| `/apps/[slug]`  | Interactive chess.com stats mini-apps         |
-| `/posts/[slug]` | Markdown articles (react-markdown)            |
-| `/downloads`    | Extension artifacts + install scripts         |
-| Mars notebooks  | Executable `.mars` content under `mars/posts` |
+| Feature                 | Description                                   |
+| ----------------------- | --------------------------------------------- |
+| Home                    | Hero + feature highlights + terminal demo     |
+| `/visualisation/[slug]` | Interactive chess.com stats mini-apps         |
+| `/apps/[slug]`          | Browser practice tools (blindfold chess)      |
+| `/blog/[slug]`          | Markdown articles (react-markdown)            |
+| `/downloads`            | Extension artifacts + install scripts         |
+| Mars notebooks          | Executable `.mars` content under `mars/posts` |

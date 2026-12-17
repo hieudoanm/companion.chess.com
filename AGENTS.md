@@ -11,12 +11,12 @@ Lichess.org alternatives.
 chess.com/
 ├── packages/
 │   ├── landing/                  # Next.js 16 static-export site → GitHub Pages
-│   │   ├── src/app/              # routes: /, /apps/[slug], /posts/[slug], /downloads
+│   │   ├── src/app/              # routes: /, /apps/[slug], /visualisation/[slug], /blog/[slug], /downloads
 │   │   ├── src/components/
 │   │   │   ├── apps/             # interactive mini-apps + committed JSON payloads
 │   │   │   ├── molecules/        # shared Navbar/Hero/Features/CTA/Footer — byte-identical
-│   │   │   └── posts/Markdown.tsx# react-markdown renderer for articles
-│   │   ├── md/posts/             # Markdown articles (frontmatter → lib/articles.ts)
+│   │   │   └── blog/Markdown.tsx# react-markdown renderer for articles
+│   │   ├── md/blog/             # Markdown articles (frontmatter → lib/articles.ts)
 │   │   ├── mars/posts/           # executable .mars notebooks (Python, stdlib only)
 │   │   └── public/               # favicon, logo, og.png, robots/humans/llms.txt
 │   └── extensions/browsers/       # Chess.com Companion (Vite + TypeScript, MV2 + MV3)
@@ -86,10 +86,10 @@ make -C crates/chess-com-wasm build-wasm   # → crates/chess-com-wasm/pkg/
 - **Themes** are `chesscom` / `chesscom-dark` via DaisyUI; Inter via
   `next/font`.
 - **Mini-apps** live in `src/components/apps/` with their committed JSON
-  payloads (`*.json`) and are registered in `src/app/apps/apps.ts`.
-- **Articles** are Markdown files in `md/posts/` with YAML frontmatter
+  payloads (`*.json`) and are registered in `src/app/visualisation/apps.ts`; practice tools under `/apps/[slug]` register in `src/app/apps/apps.ts`.
+- **Articles** are Markdown files in `md/blog/` with YAML frontmatter
   (`title`, `description`, `date`, `order`, `tags`), parsed by
-  `src/lib/articles.ts` and rendered through `src/components/posts/Markdown.tsx`.
+  `src/lib/articles.ts` and rendered through `src/components/blog/Markdown.tsx`.
 - **Mars notebooks** (`mars/posts/*.mars`) are executable Python documents —
   stdlib only (`urllib`, `concurrent.futures`), hitting the public chess.com
   API. Each writes full + slim JSON payloads to `data/`; the slim
