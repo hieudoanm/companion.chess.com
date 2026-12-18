@@ -7,7 +7,7 @@ requires-python = "==3.14.10"
 dependencies = [
     "python-chess==1.999",
     "numpy==2.5.5",
-    "torch==2.15.0",
+    "torch==2.16.0",
     "onnx==1.23.2",
     "onnxruntime==1.32.0",
     "onnxscript==0.7.2",
