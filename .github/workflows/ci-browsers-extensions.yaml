@@ -1,0 +1,85 @@
+name: CI / Browser Extensions
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-browsers-extensions-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension-quality:
+    name: Extension - Quality
+    # macOS is required for the Safari .appex packaging step (xcodebuild).
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck extension
+        working-directory: packages/extensions/browsers
+        run: pnpm run typecheck
+
+      - name: Lint extension
+        working-directory: packages/extensions/browsers
+        run: pnpm run lint:check
+
+      - name: Format check extension
+        working-directory: packages/extensions/browsers
+        run: pnpm run format:check
+
+      - name: Test extension (coverage)
+        working-directory: packages/extensions/browsers
+        run: pnpm run test:coverage
+
+      - name: Build extension (MV2 + MV3)
+        working-directory: packages/extensions/browsers
+        run: make build
+
+      - name: Lint extension manifests (MV2)
+        working-directory: packages/extensions/browsers
+        run: pnpm exec web-ext lint --source-dir dist/v2
+
+      # dist/v2 + dist/v3 are already built — package them as
+      # download/chess-com-companion-v{2,3}.{zip,xpi,crx}.
+      - name: Package extension artifacts
+        working-directory: packages/extensions/browsers
+        run: make zip xpi crx
+
+      # Requires macOS + Xcode — produces download/chess-com-companion-safari.zip
+      # (Chess.com Companion.app with the .appex in PlugIns, ad-hoc signed).
+      - name: Package Safari extension
+        working-directory: packages/extensions/browsers
+        run: make safari
+
+      - name: Upload extension artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-extension
+          path: packages/extensions/browsers/download
+          if-no-files-found: error
+          retention-days: 7
