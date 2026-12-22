@@ -6,3 +6,8 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAge: 0
+
+overrides:
+  # web-ext > addons-linter > cheerio caps parse5 at ^7; force the
+  # security-patched 8.x line.
+  parse5: 8.1.1
