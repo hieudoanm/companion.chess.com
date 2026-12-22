@@ -267,8 +267,8 @@ importers:
         specifier: 11.13.0
         version: 11.13.0
       html-to-image:
-        specifier: 2.2.2
-        version: 2.2.2
+        specifier: 2.2.4
+        version: 2.2.4
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.16(supports-color@7.2.0))(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2527,8 +2527,8 @@ packages:
     resolution: {integrity: sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==}
     engines: {node: ^22.13.0 || >=24.0.0}
 
-  html-to-image@2.2.2:
-    resolution: {integrity: sha512-dMqSCCZMzpNfiit4TKMZrAmLs3cnO8zVHLrmWNf7BiQetO7jucscU44ZYzhYyaGqL88x0NsjD207q0+QvexNXw==}
+  html-to-image@2.2.4:
+    resolution: {integrity: sha512-MaFQOZjJL8SvjKkFsTap1oC2uy9WJaEGl56SwjGcC5ZkQ8+sIdFGo4cJNE4ntrGeXf9/sF5yste6vLdGx3RG+Q==}
 
   html-url-attributes@3.0.1:
     resolution: {integrity: sha512-ol6UPyBWqsrO6EJySPz2O7ZSr856WDrEzM5zMqp+FJJLGMW35cLYmmZnl0vztAZxRUoNZJFTCohfjuIJ8I4QBQ==}
@@ -6621,7 +6621,7 @@ snapshots:
     transitivePeerDependencies:
       - '@noble/hashes'
 
-  html-to-image@2.2.2: {}
+  html-to-image@2.2.4: {}
 
   html-url-attributes@3.0.1: {}
 
