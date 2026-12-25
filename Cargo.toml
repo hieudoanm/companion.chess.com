@@ -15,7 +15,7 @@ clap = { version = "=4.6.10", features = ["derive", "env"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["preserve_order"] }
 ureq = { version = "=3.6.0", features = ["json"] }
-wasm-bindgen = "=0.2.130"
+wasm-bindgen = "=0.2.131"
 
 [profile.release]
 lto = "thin"
