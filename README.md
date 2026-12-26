@@ -15,6 +15,14 @@ learning.
 
 **Live demo:** <https://hieudoanm.github.io/companion.chess.com/>
 
+## Screenshots
+
+![Terminal install and extension behavior](assets/demo/png/terminal.png)
+
+|                                                   |                                                     |
+| ------------------------------------------------- | --------------------------------------------------- |
+| ![Apps](packages/landing/screenshots/01-apps.png) | ![Posts](packages/landing/screenshots/03-posts.png) |
+
 ## Table of Contents
 
 - [Chess.com Companion](#chesscom-companion)
