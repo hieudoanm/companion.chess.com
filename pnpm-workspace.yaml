@@ -14,6 +14,6 @@ overrides:
   # web-ext > addons-linter > cheerio caps parse5 at ^7; force the
   # security-patched 8.x line.
   parse5: 8.1.1
-  minimatch@>=11.0.6 <=11.0.9: ^11.0.10
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
-  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
+  minimatch@>=11.0.6 <=11.0.9: 11.0.27
+  minimatch@>=7.0.0 <11.0.1: 11.0.27
+  minimatch@>=7.4.0 <=11.0.7: 11.0.27
