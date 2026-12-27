@@ -28,3 +28,10 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
     dispatchEvent: () => false,
   })) as never;
 }
+
+// jsdom does not implement the SVG*Element subclasses; html-to-image checks
+// `instanceof SVGImageElement` while cloning, so the constructor must exist.
+if (!('SVGImageElement' in globalThis)) {
+  (globalThis as Record<string, unknown>).SVGImageElement =
+    class SVGImageElement {};
+}

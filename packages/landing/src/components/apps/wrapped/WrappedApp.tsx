@@ -970,6 +970,8 @@ const StoryViewer: FC<StoryViewerProps> = ({
       a.href = url;
       a.download = `chesscom-wrapped-${year.year}-story-${i + 1}.png`;
       a.click();
+    } catch (error) {
+      console.error('story capture failed', error);
     } finally {
       setDownloading(null);
     }
