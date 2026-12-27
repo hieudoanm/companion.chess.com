@@ -76,6 +76,32 @@ const dispatch = async (
   return { result, response: sendResponse.mock.calls[0]?.[0] };
 };
 
+const jsonResponse = (body: unknown, ok = true, status = 200) =>
+  Promise.resolve({
+    ok,
+    status,
+    json: () => Promise.resolve(body),
+  });
+
+const installChessComFetch = () => {
+  const fetchMock = vi.fn((url: string) => {
+    if (url.includes('/missing/')) return jsonResponse({}, false, 404);
+    if (url.endsWith('/stats')) {
+      return jsonResponse({
+        chess_rapid: { best: { rating: 2000 } },
+        chess_blitz: { best: { rating: 1900 } },
+        chess_bullet: { best: { rating: 1800 } },
+      });
+    }
+    if (url.endsWith('/games/archives')) {
+      return jsonResponse({ archives: [] });
+    }
+    return jsonResponse({ games: [] });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
 describe('background message handler', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -159,6 +185,67 @@ describe('background message handler', () => {
 
     expect(outcome.response.ok).toBe(true);
     expect(chromeMock.openOptionsPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns Chess.com form and peak rating insights for both players', async () => {
+    const chromeMock = installChrome();
+    installChessComFetch();
+    const listener = await importBackground(chromeMock);
+
+    const outcome = (await dispatch(listener, {
+      type: 'chess-com-companion:get-player-insights',
+      usernames: ['playerone', 'playertwo'],
+    })) as {
+      response: {
+        ok: boolean;
+        players: Array<{
+          username: string;
+          form: string[];
+          peakRatings: { rapid: number; blitz: number; bullet: number };
+        }>;
+      };
+    };
+
+    expect(outcome.response.ok).toBe(true);
+    expect(outcome.response.players).toHaveLength(2);
+    expect(outcome.response.players[0]).toEqual({
+      username: 'playerone',
+      form: [],
+      peakRatings: { rapid: 2000, blitz: 1900, bullet: 1800 },
+    });
+    expect(outcome.response.players[1].username).toBe('playertwo');
+  });
+
+  it('returns per-player errors when one Chess.com profile cannot be loaded', async () => {
+    const chromeMock = installChrome();
+    installChessComFetch();
+    const listener = await importBackground(chromeMock);
+
+    const outcome = (await dispatch(listener, {
+      type: 'chess-com-companion:get-player-insights',
+      usernames: ['missing', 'playerone'],
+    })) as {
+      response: {
+        ok: boolean;
+        players: Array<{ username: string; error?: string }>;
+      };
+    };
+
+    expect(outcome.response.ok).toBe(true);
+    expect(outcome.response.players[0].error).toBe('Chess.com API HTTP 404');
+    expect(outcome.response.players[1].error).toBeUndefined();
+  });
+
+  it('rejects player-insight requests without usernames', async () => {
+    const chromeMock = installChrome();
+    const listener = await importBackground(chromeMock);
+
+    const outcome = (await dispatch(listener, {
+      type: 'chess-com-companion:get-player-insights',
+      usernames: [],
+    })) as { response: { ok: boolean; players: unknown[] } };
+
+    expect(outcome.response).toEqual({ ok: false, players: [] });
   });
 
   it('rejects non-message values and handles unknown message types safely', async () => {

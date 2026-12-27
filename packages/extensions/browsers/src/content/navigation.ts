@@ -3,6 +3,9 @@ import type { PageType } from '../shared/types';
 const matches = (pathname: string, ...parts: string[]): boolean =>
   parts.some((part) => pathname.includes(part));
 
+const isCanonicalLiveGamePath = (pathname: string): boolean =>
+  /^\/game\/\d+(?:\/|$)/.test(pathname);
+
 export const detectPageType = (url: string): PageType => {
   let pathname: string;
   try {
@@ -20,12 +23,19 @@ export const detectPageType = (url: string): PageType => {
   if (matches(pathname, '/analysis') || matches(pathname, '/review')) {
     return 'game-review';
   }
+  if (
+    matches(pathname, '/game/live', '/live/game', '/analysis/game/live') ||
+    isCanonicalLiveGamePath(pathname)
+  ) {
+    return 'live-game';
+  }
   if (matches(pathname, '/games/archive') || matches(pathname, '/game/')) {
     return 'game-archive';
   }
   if (
     matches(pathname, '/play/computer') ||
-    matches(pathname, '/play/online')
+    matches(pathname, '/play/online') ||
+    matches(pathname, '/play/arena')
   ) {
     return 'live-game';
   }

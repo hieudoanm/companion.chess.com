@@ -14,6 +14,8 @@ alternatives. This file is the agent entry point; the full spec lives in
   `strategy`, `extract`)
 - `src/integrations/lichess/` — `urls.ts` (only place Lichess URLs are built),
   `api.ts`, `importer.ts`
+- `src/integrations/chess-com/` — public api.chess.com reads for online-play
+  player form and peak ratings
 - `src/features/floating-widget/` — Shadow DOM in-page controls; there is no
   toolbar popup
 - `src/settings/`, `src/shared/`, `src/options/`

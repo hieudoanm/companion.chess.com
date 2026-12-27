@@ -47,6 +47,23 @@ export interface LichessContext {
   title?: string;
 }
 
+export type GameFormResult = 'W' | 'D' | 'L';
+export type LiveTimeClass = 'rapid' | 'blitz' | 'bullet';
+
+export interface PeakRatings {
+  rapid: number | null;
+  blitz: number | null;
+  bullet: number | null;
+}
+
+export interface PlayerInsight {
+  username: string;
+  /** Results for up to the last 10 completed live games, oldest to newest. */
+  form: GameFormResult[];
+  peakRatings: PeakRatings;
+  error?: string;
+}
+
 export interface Settings {
   enabled: boolean;
   features: Record<FeatureId, boolean>;

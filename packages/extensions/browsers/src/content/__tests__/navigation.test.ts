@@ -27,8 +27,13 @@ describe('detectPageType', () => {
 
   it('detects archive and live game pages', () => {
     expect(detectPageType(url('/games/archive'))).toBe('game-archive');
+    expect(detectPageType(url('/game/daily/12345'))).toBe('game-archive');
+    expect(detectPageType(url('/game/live/12345'))).toBe('live-game');
+    expect(detectPageType(url('/live/game/12345'))).toBe('live-game');
+    expect(detectPageType(url('/game/190978074042'))).toBe('live-game');
     expect(detectPageType(url('/play/online/12345'))).toBe('live-game');
     expect(detectPageType(url('/play/computer'))).toBe('live-game');
+    expect(detectPageType(url('/play/arena/12345'))).toBe('live-game');
   });
 
   it('detects stats pages', () => {

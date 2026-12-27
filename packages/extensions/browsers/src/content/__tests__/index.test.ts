@@ -37,7 +37,11 @@ const installChrome = (initialSettings: unknown): RuntimeMock => {
 
   const sendMessage = vi.fn(
     (
-      message: { type?: string; settings?: Partial<Settings> },
+      message: {
+        type?: string;
+        settings?: Partial<Settings>;
+        usernames?: string[];
+      },
       callback: (response: unknown) => void
     ) => {
       sent.push(message);
@@ -47,6 +51,17 @@ const installChrome = (initialSettings: unknown): RuntimeMock => {
           version: '0.0.1',
           settings: mergeWithDefaults(storedSettings),
           lichess: { ok: true, message: 'Online' },
+        });
+        return;
+      }
+      if (message.type === 'chess-com-companion:get-player-insights') {
+        callback({
+          ok: true,
+          players: (message.usernames ?? []).map((username) => ({
+            username,
+            form: ['W', 'D', 'L'],
+            peakRatings: { rapid: 2000, blitz: 1900, bullet: 1800 },
+          })),
         });
         return;
       }
@@ -173,5 +188,41 @@ describe('content script integration', () => {
       shadow().querySelector<HTMLInputElement>('input[data-master-enabled]')
         ?.checked
     ).toBe(false);
+  });
+  it('loads and renders player insights for both players in online play mode', async () => {
+    vi.resetModules();
+    window.history.pushState({}, '', '/play/online/new');
+    document.body.innerHTML = `
+      <div class="board-layout-top"><span class="cc-user-username-component">TopPlayer</span></div>
+      <div class="board-layout-bottom"><span class="cc-user-username-component">BottomPlayer</span></div>
+    `;
+    const runtime = installChrome(cloneSettings());
+
+    await import('../index');
+    await flush();
+
+    expect(runtime.sent).toContainEqual({
+      type: 'chess-com-companion:get-player-insights',
+      usernames: ['BottomPlayer', 'TopPlayer'],
+    });
+    expect(shadow().textContent).toContain('Players');
+    expect(shadow().textContent).toContain('BottomPlayer');
+    expect(shadow().textContent).toContain('TopPlayer');
+    expect(shadow().textContent).toContain('Rapid peak');
+    expect(shadow().textContent).toContain('2000');
+    expect(shadow().textContent).toContain('Blitz peak');
+    expect(shadow().textContent).toContain('1900');
+    expect(shadow().textContent).toContain('Bullet peak');
+    expect(shadow().textContent).toContain('1800');
+    expect(shadow().querySelectorAll('.player-card')).toHaveLength(2);
+    expect(shadow().querySelectorAll('.form-chip.win').length).toBeGreaterThan(
+      0
+    );
+    expect(shadow().querySelectorAll('.form-chip.draw').length).toBeGreaterThan(
+      0
+    );
+    expect(shadow().querySelectorAll('.form-chip.loss').length).toBeGreaterThan(
+      0
+    );
   });
 });

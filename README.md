@@ -47,6 +47,9 @@ learning.
   equivalent inline.
 - **Context transfer** — extracts FEN/PGN from the current page so Lichess opens
   the exact position or game, not just the homepage.
+- **Live player insights** — in online play, the floating widget shows both
+  players' last-10 form (W/D/L) and peak rapid, blitz, and bullet ratings from
+  the public Chess.com API.
 - **SPA-aware** — watches Chess.com's client-side navigation with a
   `MutationObserver` and re-applies replacements on every route change.
 - **Resilient selectors** — structural CSS paired with text-regex fallbacks;

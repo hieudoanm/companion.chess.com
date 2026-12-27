@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../../settings/defaults';
-import type { Settings } from '../../../shared/types';
+import type { PlayerInsight, Settings } from '../../../shared/types';
 import {
   FLOATING_WIDGET_ID,
   mountFloatingWidget,
@@ -29,6 +29,15 @@ const createState = (): FloatingWidgetState => ({
 const createActions = (): FloatingWidgetActions => ({
   saveSettings: vi.fn(),
   openSettings: vi.fn(),
+});
+
+const createPlayer = (
+  overrides: Partial<PlayerInsight> = {}
+): PlayerInsight => ({
+  username: 'PlayerOne',
+  form: ['W', 'D', 'L'],
+  peakRatings: { rapid: 2100, blitz: 2050, bullet: 1999 },
+  ...overrides,
 });
 
 const shadow = (): ShadowRoot =>
@@ -71,6 +80,7 @@ describe('mountFloatingWidget', () => {
       '8/8 enabled'
     );
     expect(shadow().textContent).toContain('puzzles');
+    expect(shadow().querySelector('.players-section')).toBeNull();
 
     controller.unmount();
     expect(document.getElementById(FLOATING_WIDGET_ID)).toBeNull();
@@ -149,6 +159,37 @@ describe('mountFloatingWidget', () => {
     expect(patch.features?.['unlimited-puzzles']).toBe(false);
     expect(patch.features?.insights).toBe(true);
     expect(Object.keys(patch.features ?? {})).toHaveLength(8);
+
+    controller.unmount();
+  });
+
+  it('collapses and expands the replacement feature group as an accordion', async () => {
+    const controller = mountFloatingWidget(createActions(), createState());
+    const details = shadow().querySelector<HTMLDetailsElement>(
+      'details[data-features-accordion]'
+    );
+
+    expect(details?.open).toBe(true);
+    details?.querySelector('summary')?.click();
+    await nextTick();
+    expect(details?.open).toBe(false);
+
+    controller.updateState({ lichess: { ok: false, message: 'Offline' } });
+    const rerendered = shadow().querySelector<HTMLDetailsElement>(
+      'details[data-features-accordion]'
+    );
+    expect(rerendered?.open).toBe(false);
+
+    rerendered?.querySelector('summary')?.click();
+    await nextTick();
+    expect(rerendered?.open).toBe(true);
+
+    controller.updateState({ lichess: { ok: true, message: 'Online' } });
+    expect(
+      shadow().querySelector<HTMLDetailsElement>(
+        'details[data-features-accordion]'
+      )?.open
+    ).toBe(true);
 
     controller.unmount();
   });
@@ -273,6 +314,71 @@ describe('mountFloatingWidget', () => {
     expect(shadow().querySelector('h1')?.textContent).toBe(
       '<img src=x onerror=alert(1)>'
     );
+
+    controller.unmount();
+  });
+
+  it('renders both players with recent form and all peak ratings in live games', () => {
+    const state = createState();
+    state.pageType = 'live-game';
+    state.playersStatus = 'ready';
+    state.players = [
+      createPlayer(),
+      createPlayer({
+        username: 'PlayerTwo',
+        form: ['L', 'L', 'W', 'D', 'W', 'D', 'L', 'W', 'D', 'W'],
+        peakRatings: { rapid: 1800, blitz: 1750, bullet: null },
+      }),
+    ];
+    const controller = mountFloatingWidget(createActions(), state);
+
+    const cards = shadow().querySelectorAll('.player-card');
+    expect(cards).toHaveLength(2);
+    expect(cards[0].textContent).toContain('PlayerOne');
+    expect(cards[0].querySelectorAll('.form-chip')).toHaveLength(3);
+    expect(cards[0].querySelector('.form-chip.win')?.textContent).toBe('W');
+    expect(cards[0].querySelector('.form-chip.draw')?.textContent).toBe('D');
+    expect(cards[0].querySelector('.form-chip.loss')?.textContent).toBe('L');
+    expect(cards[0].textContent).toContain('Rapid peak');
+    expect(cards[0].textContent).toContain('2100');
+    expect(cards[0].textContent).toContain('Blitz peak');
+    expect(cards[0].textContent).toContain('2050');
+    expect(cards[0].textContent).toContain('Bullet peak');
+    expect(cards[0].textContent).toContain('1999');
+    expect(cards[1].querySelectorAll('.form-chip')).toHaveLength(10);
+    expect(cards[1].textContent).toContain('—');
+
+    controller.unmount();
+  });
+
+  it('renders play-mode loading, error, empty, and player-error states', () => {
+    const state = createState();
+    state.pageType = 'live-game';
+    state.playersStatus = 'loading';
+    const controller = mountFloatingWidget(createActions(), state);
+
+    expect(shadow().textContent).toContain('Loading player insights…');
+
+    controller.updateState({ playersStatus: 'error', players: [] });
+    expect(shadow().textContent).toContain('Player insights are unavailable.');
+
+    controller.updateState({ playersStatus: 'idle', players: [] });
+    expect(shadow().textContent).toContain(
+      'Players appear once an online game starts.'
+    );
+
+    controller.updateState({
+      playersStatus: 'ready',
+      players: [
+        createPlayer({
+          username: '<script>alert(1)</script>',
+          form: [],
+          error: 'Chess.com API HTTP 404',
+        }),
+      ],
+    });
+    expect(shadow().textContent).toContain('Chess.com API HTTP 404');
+    expect(shadow().querySelector('.player-card script')).toBeNull();
 
     controller.unmount();
   });

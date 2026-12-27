@@ -41,6 +41,8 @@ packages/extensions/browsers/
 │   │   ├── urls.ts            # documented lichess.org URL builders
 │   │   ├── api.ts             # /api/status health check
 │   │   └── importer.ts        # PGN/FEN → ImportPlan, clipboard, open
+│   ├── integrations/chess-com/
+│   │   └── api.ts             # public player stats + archive form reads
 │   ├── settings/{defaults,storage}.ts
 │   ├── shared/{types,constants,logger}.ts
 │   └── options/index.ts

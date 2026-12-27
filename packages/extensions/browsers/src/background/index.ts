@@ -4,8 +4,9 @@ import {
   type LichessStatus,
 } from '../integrations/lichess/api';
 import { loadSettings, saveSettings, resetSettings } from '../settings/storage';
-import type { Settings } from '../shared/types';
+import type { PlayerInsight, Settings } from '../shared/types';
 import { mergeWithDefaults } from '../settings/storage';
+import { fetchPlayerInsight } from '../integrations/chess-com/api';
 
 interface StatusMessage {
   type: 'chess-com-companion:get-status';
@@ -24,7 +25,17 @@ interface OpenOptionsMessage {
   type: 'chess-com-companion:open-options';
 }
 
-type Message = StatusMessage | SaveMessage | ResetMessage | OpenOptionsMessage;
+interface PlayerInsightsMessage {
+  type: 'chess-com-companion:get-player-insights';
+  usernames: unknown;
+}
+
+type Message =
+  | StatusMessage
+  | SaveMessage
+  | ResetMessage
+  | OpenOptionsMessage
+  | PlayerInsightsMessage;
 
 const isMessage = (value: unknown): value is Message =>
   typeof value === 'object' &&
@@ -44,6 +55,70 @@ const getStatus = async () => {
   };
 };
 
+const PLAYER_INSIGHT_CACHE_TTL_MS = 5 * 60 * 1000;
+const playerInsightCache = new Map<
+  string,
+  { expiresAt: number; promise: Promise<PlayerInsight> }
+>();
+
+const fetchCachedPlayerInsight = (username: string): Promise<PlayerInsight> => {
+  const key = username.toLowerCase();
+  const cached = playerInsightCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.promise;
+
+  const promise = fetchPlayerInsight(username);
+  const entry = {
+    expiresAt: Date.now() + PLAYER_INSIGHT_CACHE_TTL_MS,
+    promise,
+  };
+  playerInsightCache.set(key, entry);
+  void promise.catch(() => {
+    if (playerInsightCache.get(key) === entry) playerInsightCache.delete(key);
+  });
+  return promise;
+};
+
+const emptyPeakRatings = (): PlayerInsight['peakRatings'] => ({
+  rapid: null,
+  blitz: null,
+  bullet: null,
+});
+
+const playerInsightError = (
+  username: string,
+  error: unknown
+): PlayerInsight => ({
+  username,
+  form: [],
+  peakRatings: emptyPeakRatings(),
+  error: error instanceof Error ? error.message : 'Chess.com API unavailable',
+});
+
+const getPlayerInsights = async (value: unknown): Promise<unknown> => {
+  if (!Array.isArray(value)) return { ok: false, players: [] };
+  const usernames = [
+    ...new Map(
+      value
+        .filter((username): username is string => typeof username === 'string')
+        .map((username) => username.trim())
+        .filter(Boolean)
+        .map((username) => [username.toLowerCase(), username] as const)
+    ).values(),
+  ].slice(0, 2);
+  if (usernames.length === 0) return { ok: false, players: [] };
+
+  const players = await Promise.all(
+    usernames.map(async (username) => {
+      try {
+        return await fetchCachedPlayerInsight(username);
+      } catch (error) {
+        return playerInsightError(username, error);
+      }
+    })
+  );
+  return { ok: true, players };
+};
+
 const handleMessage = async (message: Message): Promise<unknown> => {
   switch (message.type) {
     case 'chess-com-companion:get-status':
@@ -60,6 +135,8 @@ const handleMessage = async (message: Message): Promise<unknown> => {
     case 'chess-com-companion:open-options':
       chrome.runtime.openOptionsPage();
       return { ok: true };
+    case 'chess-com-companion:get-player-insights':
+      return getPlayerInsights(message.usernames);
     default:
       return { ok: false };
   }

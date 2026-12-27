@@ -64,6 +64,7 @@ src/
   features/            one module per Chess.com feature mapping
     floating-widget/   in-page status/control panel (replaces the toolbar popup)
   integrations/lichess/ urls, status API, PGN/FEN import planner
+  integrations/chess-com/ public API player form + peak ratings
   settings/            defaults + chrome.storage.sync persistence
   shared/              types, constants, logger
 options.html           settings page

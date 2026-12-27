@@ -24,5 +24,9 @@
     }
   ],
   "permissions": ["storage"],
-  "host_permissions": ["*://chess.com/*", "*://www.chess.com/*"]
+  "host_permissions": [
+    "*://chess.com/*",
+    "*://www.chess.com/*",
+    "https://api.chess.com/*"
+  ]
 }

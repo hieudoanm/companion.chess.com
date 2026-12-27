@@ -24,7 +24,12 @@
       "run_at": "document_idle"
     }
   ],
-  "permissions": ["storage", "https://chess.com/*", "https://www.chess.com/*"],
+  "permissions": [
+    "storage",
+    "https://chess.com/*",
+    "https://www.chess.com/*",
+    "https://api.chess.com/*"
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "chess-com-companion@hieudoanm.github.io",

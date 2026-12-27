@@ -11,6 +11,8 @@ const readManifest = (version: 'v2' | 'v3') =>
     version?: string;
     action?: unknown;
     browser_action?: unknown;
+    permissions?: string[];
+    host_permissions?: string[];
     browser_specific_settings?: { gecko?: { id?: string } };
   };
 
@@ -37,6 +39,14 @@ describe('build packaging configuration', () => {
     expect(v2.browser_specific_settings?.gecko?.id).toBe(
       'chess-com-companion@hieudoanm.github.io'
     );
+  });
+
+  it('scopes Chess.com API access to api.chess.com', () => {
+    expect(readManifest('v2').permissions).toContain('https://api.chess.com/*');
+    expect(readManifest('v3').host_permissions).toContain(
+      'https://api.chess.com/*'
+    );
+    expect(readManifest('v3').host_permissions).not.toContain('*://*/*');
   });
 
   it('does not package a toolbar popup', () => {

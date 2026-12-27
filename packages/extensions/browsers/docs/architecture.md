@@ -9,8 +9,8 @@ selectors.ts replacements.ts features/ floating-widget/widget.ts game-review/
 index.ts pgn-extractor.ts opening-explorer/ index.ts fen-extractor.ts puzzles/
 index.ts puzzle-rush/ index.ts puzzle-battle/ index.ts endgame/ index.ts
 insights/ index.ts analysis/ index.ts integrations/ lichess/ urls.ts api.ts
-importer.ts settings/ defaults.ts storage.ts shared/ types.ts constants.ts
-logger.ts options/
+importer.ts integrations/chess-com/ api.ts settings/ defaults.ts storage.ts
+shared/ types.ts constants.ts logger.ts options/
 
 Keep feature-specific logic independent.
 

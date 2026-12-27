@@ -23,6 +23,8 @@ One module per premium replacement under `src/features/`, aggregated in
   `dom/selectors.ts`
 - `browsers/src/integrations/lichess/` — `urls.ts` (only place Lichess URLs are
   built), `api.ts`, `importer.ts`
+- `browsers/src/integrations/chess-com/` — public Chess.com API player form and
+  peak-rating reads for online play
 - `browsers/src/features/floating-widget/` — in-page Shadow DOM controls
 - `browsers/src/{settings,options,shared}/`
 - `browsers/dist/v2` (Firefox/legacy MV2) + `dist/v3` (Chromium MV3);

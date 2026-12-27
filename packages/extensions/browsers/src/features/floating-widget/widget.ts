@@ -1,12 +1,19 @@
 import { FEATURE_MAPPINGS } from '..';
 import { FEATURE_IDS } from '../../settings/defaults';
 import { DATA_ATTRIBUTE } from '../../shared/constants';
-import type { FeatureId, PageType, Settings } from '../../shared/types';
+import type {
+  FeatureId,
+  PageType,
+  PlayerInsight,
+  Settings,
+} from '../../shared/types';
 
 export interface LichessWidgetStatus {
   ok: boolean;
   message: string;
 }
+
+export type PlayerInsightsStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface FloatingWidgetState {
   extensionName: string;
@@ -14,6 +21,8 @@ export interface FloatingWidgetState {
   settings: Settings;
   lichess: LichessWidgetStatus;
   pageType: PageType;
+  players?: PlayerInsight[];
+  playersStatus?: PlayerInsightsStatus;
 }
 
 export interface FloatingWidgetActions {
@@ -43,7 +52,77 @@ const escapeHtml = (value: string): string =>
 
 let mountGeneration = 0;
 
-const renderState = (state: FloatingWidgetState): string => {
+const formatPeakRating = (rating: number | null): string =>
+  rating === null ? '—' : String(rating);
+
+const renderPeakRows = (player: PlayerInsight): string =>
+  (
+    [
+      ['Rapid', player.peakRatings.rapid],
+      ['Blitz', player.peakRatings.blitz],
+      ['Bullet', player.peakRatings.bullet],
+    ] as const
+  )
+    .map(
+      ([label, rating]) => `
+        <div class="peak-row"><span>${label} peak</span><strong>${formatPeakRating(rating)}</strong></div>`
+    )
+    .join('');
+
+const renderFormStrip = (player: PlayerInsight): string => {
+  if (player.form.length === 0) {
+    return '<p class="muted player-empty">No recent rapid, blitz or bullet games found.</p>';
+  }
+  return `
+    <div class="form-strip" title="Last ${player.form.length} games, oldest to newest">
+      ${player.form
+        .map(
+          (result) =>
+            `<span class="form-chip ${result === 'W' ? 'win' : result === 'D' ? 'draw' : 'loss'}">${result}</span>`
+        )
+        .join('')}
+    </div>`;
+};
+
+const renderPlayerCard = (player: PlayerInsight): string => {
+  if (player.error) {
+    return `
+      <article class="player-card">
+        <div class="player-heading"><strong>${escapeHtml(player.username)}</strong></div>
+        <p class="player-error">${escapeHtml(player.error)}</p>
+      </article>`;
+  }
+  return `
+    <article class="player-card">
+      <div class="player-heading">
+        <strong>${escapeHtml(player.username)}</strong>
+        <span class="muted">last 10</span>
+      </div>
+      ${renderFormStrip(player)}
+      <div class="peak-grid">${renderPeakRows(player)}</div>
+    </article>`;
+};
+
+const renderPlayersSection = (state: FloatingWidgetState): string => {
+  if (state.pageType !== 'live-game') return '';
+  const status = state.playersStatus ?? 'idle';
+  let body: string;
+  if (status === 'loading') {
+    body = '<p class="muted">Loading player insights…</p>';
+  } else if (status === 'error') {
+    body = '<p class="player-error">Player insights are unavailable.</p>';
+  } else if (!state.players || state.players.length === 0) {
+    body = '<p class="muted">Players appear once an online game starts.</p>';
+  } else {
+    body = `<div class="players">${state.players.map(renderPlayerCard).join('')}</div>`;
+  }
+  return `<section class="players-section"><h2>Players</h2>${body}</section>`;
+};
+
+const renderState = (
+  state: FloatingWidgetState,
+  featuresExpanded: boolean
+): string => {
   const enabledCount = FEATURE_IDS.filter(
     (id) => state.settings.features[id]
   ).length;
@@ -71,6 +150,7 @@ const renderState = (state: FloatingWidgetState): string => {
       <div class="row"><span>Replacements</span><strong>${enabledCount}/${FEATURE_IDS.length} enabled</strong></div>
       <div class="row"><span>Page</span><strong>${escapeHtml(state.pageType)}</strong></div>
     </section>
+    ${renderPlayersSection(state)}
     <section>
       <h2>Focus</h2>
       <label class="toggle-row">
@@ -78,19 +158,25 @@ const renderState = (state: FloatingWidgetState): string => {
         <span>Hide overlays, taglines &amp; ratings</span>
       </label>
     </section>
-    <section>
-      <h2>Replacements</h2>
-      <ul class="features">
-        ${FEATURE_IDS.map(
-          (id) => `
-          <li>
-            <label class="toggle-row">
-              <input type="checkbox" data-feature="${id}" ${state.settings.features[id] ? 'checked' : ''} ${disabled} />
-              <span>${escapeHtml(FEATURE_LABELS[id])}</span>
-            </label>
-          </li>`
-        ).join('')}
-      </ul>
+    <section class="features-section">
+      <details class="features-accordion" data-features-accordion ${featuresExpanded ? 'open' : ''}>
+        <summary>
+          <span class="section-title">Replacements</span>
+          <span class="accordion-meta">${enabledCount}/${FEATURE_IDS.length}</span>
+          <span class="accordion-icon" aria-hidden="true">⌄</span>
+        </summary>
+        <ul class="features">
+          ${FEATURE_IDS.map(
+            (id) => `
+            <li>
+              <label class="toggle-row">
+                <input type="checkbox" data-feature="${id}" ${state.settings.features[id] ? 'checked' : ''} ${disabled} />
+                <span>${escapeHtml(FEATURE_LABELS[id])}</span>
+              </label>
+            </li>`
+          ).join('')}
+        </ul>
+      </details>
     </section>
     <footer>
       <button class="action settings" data-action="openSettings" type="button">
@@ -148,9 +234,7 @@ export const mountFloatingWidget = (
     }
 
     .widget.expanded {
-      width: max-content;
-      min-width: 260px;
-      max-width: min(320px, calc(100vw - 40px));
+      width: min(380px, calc(100vw - 40px));
       height: auto;
       padding: 6px;
       border-radius: 18px;
@@ -193,7 +277,8 @@ export const mountFloatingWidget = (
     }
 
     .content {
-      width: min(308px, calc(100vw - 52px));
+      box-sizing: border-box;
+      width: 100%;
       max-height: min(640px, calc(100vh - 52px));
       overflow-y: auto;
       padding: 8px 10px 10px;
@@ -214,7 +299,8 @@ export const mountFloatingWidget = (
       line-height: 1.3;
     }
 
-    h2 {
+    h2,
+    .section-title {
       margin: 0 0 6px;
       color: #8afaff;
       font-size: 10px;
@@ -267,11 +353,52 @@ export const mountFloatingWidget = (
       color: #ff8b96;
     }
 
+    .features-accordion summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+
+    .features-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .features-accordion summary:focus-visible {
+      outline: 2px solid #16dfff;
+      outline-offset: 2px;
+    }
+
+    .features-accordion .section-title {
+      margin: 0;
+    }
+
+    .accordion-meta {
+      margin-left: auto;
+      color: #7d93ad;
+      font-size: 9px;
+    }
+
+    .accordion-icon {
+      color: #8afaff;
+      font-size: 12px;
+      line-height: 1;
+      transition: transform 150ms ease;
+    }
+
+    .features-accordion[open] .accordion-icon {
+      transform: rotate(180deg);
+    }
+
     .features {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 2px 8px;
-      margin: 0;
+      margin: 6px 0 0;
       padding: 0;
       list-style: none;
     }
@@ -358,6 +485,105 @@ export const mountFloatingWidget = (
       line-height: 1;
     }
 
+    .players {
+      display: grid;
+      gap: 8px;
+    }
+
+    .player-card {
+      padding: 7px;
+      border: 1px solid rgba(22, 223, 255, 0.14);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .player-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .player-heading strong {
+      overflow: hidden;
+      color: #ededed;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-heading .muted {
+      flex: none;
+      margin: 0;
+      font-size: 9px;
+    }
+
+    .form-strip {
+      display: flex;
+      gap: 2px;
+      min-height: 16px;
+      margin: 0 0 6px;
+    }
+
+    .form-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .form-chip.win {
+      background: rgba(129, 199, 132, 0.18);
+      color: #9be89b;
+    }
+
+    .form-chip.draw {
+      background: rgba(125, 147, 173, 0.2);
+      color: #b6c4d6;
+    }
+
+    .form-chip.loss {
+      background: rgba(255, 93, 108, 0.18);
+      color: #ff8b96;
+    }
+
+    .peak-grid {
+      display: grid;
+      gap: 2px;
+    }
+
+    .peak-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #7d93ad;
+      font-size: 9px;
+    }
+
+    .peak-row strong {
+      color: #8afaff;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .player-empty {
+      margin: 0 0 6px;
+    }
+
+    .player-error {
+      margin: 0;
+      color: #ff8b96;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
     .notice {
       min-height: 14px;
       margin: 6px 0 0;
@@ -409,6 +635,7 @@ export const mountFloatingWidget = (
     return feature ? { kind: 'feature', id: feature } : null;
   };
 
+  let featuresExpanded = true;
   let lastFocusedControl: FocusTarget | null = null;
   content.addEventListener('focusin', (event) => {
     if (event.target instanceof HTMLInputElement) {
@@ -422,6 +649,12 @@ export const mountFloatingWidget = (
   });
 
   const bindControls = (): void => {
+    content
+      .querySelector<HTMLDetailsElement>('details[data-features-accordion]')
+      ?.addEventListener('toggle', (event) => {
+        featuresExpanded = (event.currentTarget as HTMLDetailsElement).open;
+      });
+
     content
       .querySelector<HTMLInputElement>('input[data-master-enabled]')
       ?.addEventListener('change', (event) => {
@@ -480,7 +713,7 @@ export const mountFloatingWidget = (
 
   const render = (): void => {
     const focusTarget = focusedControl();
-    content.innerHTML = renderState(state);
+    content.innerHTML = renderState(state, featuresExpanded);
     bindControls();
     restoreFocusedControl(focusTarget);
   };
