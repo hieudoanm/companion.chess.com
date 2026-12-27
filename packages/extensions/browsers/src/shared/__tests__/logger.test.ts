@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { log, warn } from './logger';
+import { log, warn } from '../logger';
 
 describe('logger', () => {
   it('prefixes log and warn output', () => {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setFocusMode } from './focus';
+import { setFocusMode } from '../focus';
 
 const tick = (): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, 30));

@@ -14,7 +14,9 @@ alternatives. This file is the agent entry point; the full spec lives in
   `strategy`, `extract`)
 - `src/integrations/lichess/` — `urls.ts` (only place Lichess URLs are built),
   `api.ts`, `importer.ts`
-- `src/settings/`, `src/shared/`, `src/popup/`
+- `src/features/floating-widget/` — Shadow DOM in-page controls; there is no
+  toolbar popup
+- `src/settings/`, `src/shared/`, `src/options/`
 - `dist/v2` — Firefox/legacy MV2 build; `dist/v3` — Chromium MV3 build
 - `download/` — `chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts
 - `docs/` — spec, architecture, roadmap, commands (index below)
@@ -35,6 +37,8 @@ pnpm run format     # prettier
 
 - Strict TypeScript, no `any`; modular — keep feature logic out of single
   content scripts.
+- Tests live in a `__tests__/` directory beside the unit they cover (for example
+  `src/features/floating-widget/__tests__/widget.test.ts`).
 - Lichess URLs only via `src/integrations/lichess/urls.ts` — verified
   `/analysis/{fen}` format (spaces→`_`, `/` literal) and `/paste` for PGN; do
   not invent URL params or undocumented private APIs.
@@ -42,7 +46,7 @@ pnpm run format     # prettier
   in `src/features/opening-explorer/fen-extractor.ts`; other features import
   them.
 - Settings persist via `chrome.storage.sync` under `chessComCompanion.settings`;
-  options page and popup talk to the background worker through
+  options page and floating widget talk to the background worker through
   `chess-com-companion:*` runtime messages.
 - Scope restrictions (no account bypass, no gameplay assistance, no backend) and
   feature-mapping rules are contractual — see `docs/spec.md`.

@@ -247,10 +247,10 @@
   ],
   "nodes": [
     {
-      "id": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "id": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "kind": "class",
-      "name": "ChessUnlockedApp",
-      "qualifiedName": "ChessUnlockedApp",
+      "name": "ChessComCompanionApp",
+      "qualifiedName": "ChessComCompanionApp",
       "file": "packages/extensions/browsers/safari/App/App.swift",
       "range": {
         "start": {
@@ -30796,10 +30796,10 @@
       "exported": false
     },
     {
-      "id": "property:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp.body",
+      "id": "property:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp.body",
       "kind": "property",
       "name": "body",
-      "qualifiedName": "ChessUnlockedApp.body",
+      "qualifiedName": "ChessComCompanionApp.body",
       "file": "packages/extensions/browsers/safari/App/App.swift",
       "range": {
         "start": {
@@ -30814,7 +30814,7 @@
         }
       },
       "language": "swift",
-      "parent": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "parent": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "exported": false
     },
     {
@@ -56329,7 +56329,7 @@
   ],
   "edges": [
     {
-      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "target": "external:swift:Settings",
       "kind": "calls",
       "status": "resolved_external",
@@ -56350,7 +56350,7 @@
       ]
     },
     {
-      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "target": "external:swift:Text",
       "kind": "calls",
       "status": "resolved_external",
@@ -56371,7 +56371,7 @@
       ]
     },
     {
-      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "target": "unresolved:swift:padding",
       "kind": "calls",
       "status": "unresolved",
@@ -56392,7 +56392,7 @@
       ]
     },
     {
-      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "target": "unresolved:swift:App",
       "kind": "inherits",
       "status": "unresolved",
@@ -56413,7 +56413,7 @@
       ]
     },
     {
-      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "target": "unresolved:swift:App",
       "kind": "uses_type",
       "status": "unresolved",
@@ -56434,7 +56434,7 @@
       ]
     },
     {
-      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "source": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "target": "unresolved:swift:Scene",
       "kind": "uses_type",
       "status": "unresolved",
@@ -63698,7 +63698,7 @@
     },
     {
       "source": "file:packages/extensions/browsers/safari/App/App.swift",
-      "target": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "target": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
@@ -63712,7 +63712,7 @@
     },
     {
       "source": "file:packages/extensions/browsers/safari/App/App.swift",
-      "target": "property:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp.body",
+      "target": "property:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp.body",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
@@ -156916,14 +156916,14 @@
     },
     {
       "source": "module:packages/extensions/browsers/safari/App/App.swift",
-      "target": "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp",
+      "target": "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
       "source": "module:packages/extensions/browsers/safari/App/App.swift",
-      "target": "property:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp.body",
+      "target": "property:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp.body",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { copyPgnToClipboard, openLichess } from './importer';
+import { copyPgnToClipboard, openLichess } from '../importer';
 
 describe('copyPgnToClipboard', () => {
   afterEach(() => {

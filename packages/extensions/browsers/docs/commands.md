@@ -3,7 +3,7 @@
 ## Repository layout & commands
 
 Built with Vite (not raw tsc like `vectors`): `ENTRY=content|background` produce
-IIFE bundles, default entry builds the popup/options MPA into `.build/ui/`.
+IIFE bundles, default entry builds the options page into `.build/ui/`.
 `make build` assembles both variants; `make package` adds zip/xpi/crx to
 `download/` (same artifact convention as `omni`/`vectors`).
 
@@ -29,7 +29,7 @@ pnpm run format     # prettier
   verified `/analysis/{fen}` format (spaces→`_`, `/` kept literal) and `/paste`
   for PGN import; do not invent URL params.
 - Settings persist via `chrome.storage.sync` under `chessComCompanion.settings`;
-  the options page and popup talk to the background worker through
+  the options page and floating widget talk to the background worker through
   `chess-com-companion:*` runtime messages.
 - `dist/v3` is the Chromium MV3 build; `dist/v2` is the Firefox/legacy MV2
   build. `web-ext lint` on v3 reports expected Firefox-incompat errors; v2

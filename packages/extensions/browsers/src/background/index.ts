@@ -20,7 +20,11 @@ interface ResetMessage {
   type: 'chess-com-companion:reset-settings';
 }
 
-type Message = StatusMessage | SaveMessage | ResetMessage;
+interface OpenOptionsMessage {
+  type: 'chess-com-companion:open-options';
+}
+
+type Message = StatusMessage | SaveMessage | ResetMessage | OpenOptionsMessage;
 
 const isMessage = (value: unknown): value is Message =>
   typeof value === 'object' &&
@@ -52,6 +56,9 @@ const handleMessage = async (message: Message): Promise<unknown> => {
     }
     case 'chess-com-companion:reset-settings':
       await resetSettings();
+      return { ok: true };
+    case 'chess-com-companion:open-options':
+      chrome.runtime.openOptionsPage();
       return { ok: true };
     default:
       return { ok: false };

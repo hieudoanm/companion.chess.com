@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planFeatureUrl, planGameImport } from './importer';
+import { planFeatureUrl, planGameImport } from '../importer';
 
 const FEN = '8/8/8/8/8/8/4k3/4K3 w - - 0 1';
 const PGN = '[Event "Test"]\n\n1. e4 e5 2. Nf3 *';

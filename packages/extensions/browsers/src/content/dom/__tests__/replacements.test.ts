@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SETTINGS } from '../../settings/defaults';
-import type { FeatureMapping, Settings } from '../../shared/types';
+import { DEFAULT_SETTINGS } from '../../../settings/defaults';
+import type { FeatureMapping, Settings } from '../../../shared/types';
 import {
   applyMapping,
   applyReplacements,
   clearReplacements,
   findAnchor,
-} from './replacements';
-import { FEATURE_ANCHORS } from './selectors';
+} from '../replacements';
+import { FEATURE_ANCHORS } from '../selectors';
 
 const settings = (overrides: Partial<Settings> = {}): Settings => ({
   ...DEFAULT_SETTINGS,

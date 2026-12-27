@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { extractGameMetadata, extractPgn } from './pgn-extractor';
+import { extractGameMetadata, extractPgn } from '../pgn-extractor';
 
 const PGN = `[Event "Test Match"]
 [Site "Chess.com"]

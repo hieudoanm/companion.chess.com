@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkLichessStatus } from './api';
+import { checkLichessStatus } from '../api';
 
 describe('checkLichessStatus', () => {
   it('returns ok on a valid status response', async () => {

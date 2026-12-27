@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FEATURE_IDS } from '../settings/defaults';
-import type { FeatureId } from '../shared/types';
-import { FEATURE_MAPPINGS, getMappingsForPage } from './index';
+import { FEATURE_IDS } from '../../settings/defaults';
+import type { FeatureId } from '../../shared/types';
+import { FEATURE_MAPPINGS, getMappingsForPage } from '../index';
 
 describe('feature registry', () => {
   it('has one mapping per feature id', () => {

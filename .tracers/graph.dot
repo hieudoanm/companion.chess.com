@@ -3,7 +3,7 @@ digraph tracers {
   node [shape=box];
   edge [dir=forward];
 
-  "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" [label="ChessUnlockedApp\nclass", color="green"];
+  "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" [label="ChessComCompanionApp\nclass", color="green"];
   "class:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler" [label="SafariWebExtensionHandler\nclass", color="green"];
   "class:packages/pipelines/python/chess-arena/src/chess_arena/book.py::OpeningBook" [label="OpeningBook\nclass", color="green"];
   "class:packages/pipelines/python/chess-arena/src/chess_arena/game.py::Policy" [label="Policy\nclass", color="green"];
@@ -1983,7 +1983,7 @@ digraph tracers {
   "property:crates/chess-com-core/src/types.rs::Wdl.losses" [label="losses\nproperty", color="gray"];
   "property:crates/chess-com-core/src/types.rs::Wdl.score" [label="score\nproperty", color="gray"];
   "property:crates/chess-com-core/src/types.rs::Wdl.wins" [label="wins\nproperty", color="gray"];
-  "property:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp.body" [label="body\nproperty", color="gray"];
+  "property:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp.body" [label="body\nproperty", color="gray"];
   "property:packages/extensions/browsers/src/background/index.ts::ResetMessage.type" [label="type\nproperty", color="gray"];
   "property:packages/extensions/browsers/src/background/index.ts::SaveMessage.settings" [label="settings\nproperty", color="gray"];
   "property:packages/extensions/browsers/src/background/index.ts::SaveMessage.type" [label="type\nproperty", color="gray"];
@@ -3354,12 +3354,12 @@ digraph tracers {
   "variable:packages/pipelines/python/chess-bot/tests/test_model.py::test_resnet_shapes.net" [label="net\nvariable", color="gray"];
   "variable:packages/pipelines/python/chess-bot/tests/test_model.py::test_resnet_shapes.x" [label="x\nvariable", color="gray"];
 
-  "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" -> "external:swift:Settings" [label="calls", style="bold"];
-  "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" -> "external:swift:Text" [label="calls", style="bold"];
-  "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" -> "unresolved:swift:padding" [label="calls", style="dotted"];
-  "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" -> "unresolved:swift:App" [label="inherits", style="dotted"];
-  "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" -> "unresolved:swift:App" [label="uses_type", style="dotted"];
-  "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" -> "unresolved:swift:Scene" [label="uses_type", style="dotted"];
+  "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" -> "external:swift:Settings" [label="calls", style="bold"];
+  "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" -> "external:swift:Text" [label="calls", style="bold"];
+  "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" -> "unresolved:swift:padding" [label="calls", style="dotted"];
+  "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" -> "unresolved:swift:App" [label="inherits", style="dotted"];
+  "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" -> "unresolved:swift:App" [label="uses_type", style="dotted"];
+  "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" -> "unresolved:swift:Scene" [label="uses_type", style="dotted"];
   "class:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler" -> "unresolved:swift:NSObject" [label="inherits", style="dotted"];
   "class:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler" -> "unresolved:swift:NSExtensionRequestHandling" [label="implements", style="dotted"];
   "class:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler" -> "unresolved:swift:NSExtensionRequestHandling" [label="uses_type", style="dotted"];
@@ -4078,9 +4078,9 @@ digraph tracers {
   "file:packages/extensions/browsers/eslint.config.mts" -> "external:unknown:eslint/config" [label="imports", style="dashed"];
   "file:packages/extensions/browsers/eslint.config.mts" -> "external:unknown:globals" [label="imports", style="dashed"];
   "file:packages/extensions/browsers/eslint.config.mts" -> "external:unknown:typescript-eslint" [label="imports", style="dashed"];
-  "file:packages/extensions/browsers/safari/App/App.swift" -> "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" [label="contains", style="solid"];
+  "file:packages/extensions/browsers/safari/App/App.swift" -> "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" [label="contains", style="solid"];
   "file:packages/extensions/browsers/safari/App/App.swift" -> "module:packages/extensions/browsers/safari/App/App.swift" [label="contains", style="solid"];
-  "file:packages/extensions/browsers/safari/App/App.swift" -> "property:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp.body" [label="contains", style="solid"];
+  "file:packages/extensions/browsers/safari/App/App.swift" -> "property:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp.body" [label="contains", style="solid"];
   "file:packages/extensions/browsers/safari/App/App.swift" -> "external:unknown:SwiftUI" [label="imports", style="dashed"];
   "file:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift" -> "class:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler" [label="contains", style="solid"];
   "file:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift" -> "constant:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler.beginRequest.response" [label="contains", style="solid"];
@@ -9882,8 +9882,8 @@ digraph tracers {
   "module:crates/chess-com-wasm/src/lib.rs" -> "variable:crates/chess-com-wasm/src/lib.rs::wrapped_from_archives.report" [label="defines", style="solid"];
   "module:crates/chess-com-wasm/src/lib.rs" -> "variable:crates/chess-com-wasm/src/lib.rs::wrapped_summary_from_archives.plays" [label="defines", style="solid"];
   "module:crates/chess-com-wasm/src/lib.rs" -> "variable:crates/chess-com-wasm/src/lib.rs::wrapped_summary_from_archives.report" [label="defines", style="solid"];
-  "module:packages/extensions/browsers/safari/App/App.swift" -> "class:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp" [label="defines", style="solid"];
-  "module:packages/extensions/browsers/safari/App/App.swift" -> "property:packages/extensions/browsers/safari/App/App.swift::ChessUnlockedApp.body" [label="defines", style="solid"];
+  "module:packages/extensions/browsers/safari/App/App.swift" -> "class:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp" [label="defines", style="solid"];
+  "module:packages/extensions/browsers/safari/App/App.swift" -> "property:packages/extensions/browsers/safari/App/App.swift::ChessComCompanionApp.body" [label="defines", style="solid"];
   "module:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift" -> "external:swift:Logger" [label="calls", style="bold"];
   "module:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift" -> "class:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler" [label="defines", style="solid"];
   "module:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift" -> "constant:packages/extensions/browsers/safari/Handler/SafariWebExtensionHandler.swift::SafariWebExtensionHandler.beginRequest.response" [label="defines", style="solid"];

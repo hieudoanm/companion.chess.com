@@ -11,5 +11,5 @@
     "verbatimModuleSyntax": true,
     "types": ["chrome"]
   },
-  "include": ["src/**/*.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "vite.config.mts", "vitest.config.mts"]
 }

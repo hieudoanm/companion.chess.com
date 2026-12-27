@@ -5,11 +5,12 @@
 Use a modular structure similar to:
 
 src/ background/ index.ts content/ index.ts observer.ts navigation.ts dom/
-selectors.ts replacements.ts features/ game-review/ index.ts pgn-extractor.ts
-opening-explorer/ index.ts fen-extractor.ts puzzles/ index.ts puzzle-rush/
-index.ts puzzle-battle/ index.ts endgame/ index.ts insights/ index.ts analysis/
-index.ts integrations/ lichess/ urls.ts api.ts importer.ts settings/ defaults.ts
-storage.ts shared/ types.ts constants.ts logger.ts popup/ options/
+selectors.ts replacements.ts features/ floating-widget/widget.ts game-review/
+index.ts pgn-extractor.ts opening-explorer/ index.ts fen-extractor.ts puzzles/
+index.ts puzzle-rush/ index.ts puzzle-battle/ index.ts endgame/ index.ts
+insights/ index.ts analysis/ index.ts integrations/ lichess/ urls.ts api.ts
+importer.ts settings/ defaults.ts storage.ts shared/ types.ts constants.ts
+logger.ts options/
 
 Keep feature-specific logic independent.
 

@@ -1,5 +1,5 @@
 {
-  "name": "@companion.chess.com/browser",
+  "name": "chess-com-companion",
   "version": "0.0.1",
   "private": true,
   "description": "Chess.com Companion - replace Chess.com premium features with free Lichess.org alternatives",
@@ -7,7 +7,7 @@
     "clean": "rimraf dist .build download",
     "build": "make build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . --fix",
     "lint:check": "eslint .",

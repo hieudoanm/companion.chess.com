@@ -1,15 +1,17 @@
+import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 const ENTRY = process.env.ENTRY ?? 'ui';
-const OUT = resolve(__dirname, '.build');
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const OUT = resolve(ROOT, '.build');
 
 const lib = (entry: string, name: string) => ({
   build: {
     outDir: resolve(OUT, ENTRY),
     emptyOutDir: true,
     publicDir: false,
-    lib: { entry: resolve(__dirname, entry), formats: ['iife' as const], name },
+    lib: { entry: resolve(ROOT, entry), formats: ['iife' as const], name },
     rollupOptions: { output: { entryFileNames: 'index.js' } },
   },
 });
@@ -25,8 +27,7 @@ export default defineConfig(() => {
       emptyOutDir: true,
       rollupOptions: {
         input: {
-          popup: resolve(__dirname, 'popup.html'),
-          options: resolve(__dirname, 'options.html'),
+          options: resolve(ROOT, 'options.html'),
         },
       },
     },

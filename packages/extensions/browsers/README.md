@@ -48,7 +48,7 @@ Artifacts: `chess-com-companion-v{2,3}.{zip,xpi,crx}` in `download/`.
 ```bash
 pnpm install
 pnpm run typecheck   # tsc --noEmit (strict, no any)
-pnpm run test        # vitest unit tests
+pnpm run test        # vitest, 80% coverage thresholds
 pnpm run lint        # eslint --fix
 pnpm run format      # prettier
 make build           # full build + assemble
@@ -62,10 +62,10 @@ src/
   content/             content-script entry, SPA watcher, page detection
     dom/               selectors + DOM replacement engine
   features/            one module per Chess.com feature mapping
+    floating-widget/   in-page status/control panel (replaces the toolbar popup)
   integrations/lichess/ urls, status API, PGN/FEN import planner
   settings/            defaults + chrome.storage.sync persistence
   shared/              types, constants, logger
-popup.html             extension popup (status + feature toggles)
 options.html           settings page
 public/manifest/{v2,v3}/manifest.json
 public/icons/          PNG icons

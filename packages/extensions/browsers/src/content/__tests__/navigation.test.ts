@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectPageType } from './navigation';
+import { detectPageType } from '../navigation';
 
 const url = (path: string): string => `https://www.chess.com${path}`;
 

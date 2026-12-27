@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, FEATURE_IDS } from './defaults';
+import { DEFAULT_SETTINGS, FEATURE_IDS } from '../defaults';
 import {
   loadSettings,
   mergeWithDefaults,
   resetSettings,
   saveSettings,
   type KeyValueStorage,
-} from './storage';
+} from '../storage';
 
 const fakeStorage = (
   initial: Record<string, unknown> = {}

@@ -22,7 +22,7 @@ build: typecheck
 	mkdir -p $(V3)
 	cp $(BUILD)/content/index.js $(V3)/content.js
 	cp $(BUILD)/background/index.js $(V3)/background.js
-	cp $(BUILD)/ui/popup.html $(BUILD)/ui/options.html $(V3)/
+	cp $(BUILD)/ui/options.html $(V3)/
 	cp -R $(BUILD)/ui/assets $(V3)/
 	cp public/manifest/v3/manifest.json $(V3)/manifest.json
 	cp -R public/icons $(V3)/
@@ -30,7 +30,7 @@ build: typecheck
 	mkdir -p $(V2)
 	cp $(BUILD)/content/index.js $(V2)/content.js
 	cp $(BUILD)/background/index.js $(V2)/background.js
-	cp $(BUILD)/ui/popup.html $(BUILD)/ui/options.html $(V2)/
+	cp $(BUILD)/ui/options.html $(V2)/
 	cp -R $(BUILD)/ui/assets $(V2)/
 	cp public/manifest/v2/manifest.json $(V2)/manifest.json
 	cp -R public/icons $(V2)/

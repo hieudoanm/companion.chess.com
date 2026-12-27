@@ -1,3 +1,18 @@
+import { DATA_ATTRIBUTE, STYLE_ELEMENT_ID } from '../shared/constants';
+
+const EXTENSION_LINK_ATTRIBUTE = `${DATA_ATTRIBUTE}-link`;
+
+const isExtensionNode = (node: Node): boolean =>
+  node instanceof Element &&
+  (node.hasAttribute(DATA_ATTRIBUTE) ||
+    node.hasAttribute(EXTENSION_LINK_ATTRIBUTE) ||
+    node.id === STYLE_ELEMENT_ID);
+
+const isExtensionOnlyMutation = (mutation: MutationRecord): boolean => {
+  const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
+  return nodes.length > 0 && nodes.every(isExtensionNode);
+};
+
 export const startDomObserver = (
   onDomChange: () => void,
   debounceMs = 150
@@ -12,7 +27,11 @@ export const startDomObserver = (
   };
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
-      if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+      if (
+        mutation.type === 'childList' &&
+        mutation.addedNodes.length > 0 &&
+        !isExtensionOnlyMutation(mutation)
+      ) {
         schedule();
         return;
       }
