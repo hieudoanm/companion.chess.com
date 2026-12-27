@@ -19,8 +19,7 @@ concurrency:
 jobs:
   extension-quality:
     name: Extension - Quality
-    # macOS is required for the Safari .appex packaging step (xcodebuild).
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -70,16 +69,46 @@ jobs:
         working-directory: packages/extensions/browsers
         run: make zip xpi crx
 
-      # Requires macOS + Xcode — produces download/chess-com-companion-safari.zip
-      # (Chess.com Companion.app with the .appex in PlugIns, ad-hoc signed).
-      - name: Package Safari extension
-        working-directory: packages/extensions/browsers
-        run: make safari
 
       - name: Upload extension artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
           name: browser-extension
           path: packages/extensions/browsers/download
+          if-no-files-found: error
+          retention-days: 7
+
+  safari-extension:
+    name: Safari Extension
+    needs: extension-quality
+    # macOS is required for the Safari .appex packaging step (xcodebuild).
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.31.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Package extension artifacts
+        working-directory: packages/extensions/browsers
+        run: make zip xpi crx
+      - name: Package Safari extension
+        working-directory: packages/extensions/browsers
+        run: make safari
+
+      - name: Upload Safari artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-extension-safari
+          path: packages/extensions/browsers/download/*safari*
           if-no-files-found: error
           retention-days: 7
