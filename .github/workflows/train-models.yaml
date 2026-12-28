@@ -78,11 +78,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          enable-cache: true
+          install: 'uv'
 
       - name: Set up Python
         run: uv python install 3.14
@@ -96,7 +95,9 @@ jobs:
             chess-archives-${{ matrix.player }}-
 
       - name: Download game archive
-        run: uv run packages/pipelines/data/games/download.py --player "${{ matrix.player }}"
+        run:
+          uv run packages/pipelines/data/games/download.py --player "${{
+          matrix.player }}"
 
       - name: Train bot
         working-directory: packages/pipelines/python/chess-bot
@@ -135,7 +136,8 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: bot-${{ inputs.time-control }}-${{ matrix.player }}
-          path: packages/pipelines/python/chess-arena/models/${{ matrix.player }}/
+          path:
+            packages/pipelines/python/chess-arena/models/${{ matrix.player }}/
           retention-days: 7
 
   # Discovers which bot-* artifacts actually uploaded (a failed train leg
@@ -176,16 +178,12 @@ jobs:
       matrix:
         pair: ${{ fromJSON(needs.plan.outputs.pairs) }}
     concurrency:
-      group: ${{ github.workflow }}-arena-${{ matrix.pair.a }}-${{ matrix.pair.b }}
+      group:
+        ${{ github.workflow }}-arena-${{ matrix.pair.a }}-${{ matrix.pair.b }}
       cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
 
       - name: Set up Python
         run: uv python install 3.14
@@ -248,11 +246,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
 
       - name: Set up Python
         run: uv python install 3.14
@@ -333,11 +326,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
-
       - name: Set up Python
         run: uv python install 3.14
 
@@ -347,24 +335,26 @@ jobs:
       - name: Cache title database
         uses: actions/cache@v6.1.0
         with:
-          path: packages/pipelines/data/titles/chess-titles-${{ matrix.title }}.docslite
+          path:
+            packages/pipelines/data/titles/chess-titles-${{ matrix.title
+            }}.docslite
           key: chess-titles-${{ matrix.title }}-${{ github.run_id }}
           restore-keys: |
             chess-titles-${{ matrix.title }}-
 
       - name: Collect titled players
         run: >
-          uv run collect.py
-          --titles "${{ matrix.title }}"
-          --limit "${{ inputs.titles-limit || '0' }}"
-          --delay "${{ inputs.titles-delay || '0.4' }}"
-          --db "chess-titles-${{ matrix.title }}.docslite"
+          uv run collect.py --titles "${{ matrix.title }}" --limit "${{
+          inputs.titles-limit || '0' }}" --delay "${{ inputs.titles-delay ||
+          '0.4' }}" --db "chess-titles-${{ matrix.title }}.docslite"
 
       - name: Upload title database
         uses: actions/upload-artifact@v7.0.2
         with:
           name: chess-titles-${{ matrix.title }}
-          path: packages/pipelines/data/titles/chess-titles-${{ matrix.title }}.docslite
+          path:
+            packages/pipelines/data/titles/chess-titles-${{ matrix.title
+            }}.docslite
           retention-days: 7
 
   titles-merge:
