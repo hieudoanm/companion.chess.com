@@ -2,14 +2,13 @@
 
 `chess-com-companion` — open-source browser extension that replaces Chess.com
 premium features with free Lichess.org alternatives. Vite + TypeScript, MV2 +
-MV3 from one sourcebase. See `browsers/AGENTS.md` and `browsers/docs/` for the
-full spec.
+MV3 from one sourcebase. See `browsers/AGENTS.md` for the full spec.
 
 ## Features
 
-One module per premium replacement under `src/features/`, aggregated in
-`src/features/index.ts` (each declares `pageTypes`, `anchor`, `lichessPath`,
-`strategy`, `extract`):
+One module per premium replacement under `browsers/typescript/src/features/`,
+aggregated in `browsers/typescript/src/features/index.ts` (each declares
+`pageTypes`, `anchor`, `lichessPath`, `strategy`, `extract`):
 
 - `puzzles`, `puzzle-rush`, `puzzle-battle` — Lichess puzzle training
 - `game-review` — PGN extraction → Lichess analysis
@@ -18,17 +17,21 @@ One module per premium replacement under `src/features/`, aggregated in
 
 ## Layout
 
-- `browsers/src/background/` — service worker / MV2 background
-- `browsers/src/content/` — content script: observer, navigation,
+- `browsers/typescript/src/background/` — service worker / MV2 background
+- `browsers/typescript/src/content/` — content script: observer, navigation,
   `dom/selectors.ts`
-- `browsers/src/integrations/lichess/` — `urls.ts` (only place Lichess URLs are
-  built), `api.ts`, `importer.ts`
-- `browsers/src/integrations/chess-com/` — public Chess.com API player form and
-  peak-rating reads for online play
-- `browsers/src/features/floating-widget/` — in-page Shadow DOM controls
-- `browsers/src/{settings,options,shared}/`
-- `browsers/dist/v2` (Firefox/legacy MV2) + `dist/v3` (Chromium MV3);
-  `download/` — `chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts
+- `browsers/typescript/src/integrations/lichess/` — `urls.ts` (only place
+  Lichess URLs are built), `api.ts`, `importer.ts`
+- `browsers/typescript/src/integrations/chess-com/` — public Chess.com API
+  player form and peak-rating reads for online play
+- `browsers/typescript/src/features/floating-widget/` — in-page Shadow DOM
+  controls
+- `browsers/typescript/src/{settings,options,shared}/`
+- `browsers/typescript/dist/v2` (Firefox/legacy MV2) +
+  `browsers/typescript/dist/v3` (Chromium MV3)
+- `browsers/swift/` — Swift/Xcode Safari wrapper consuming only the generated
+  MV3 artifact
+- `browsers/download/` — `chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts
 
 ## Commands
 
@@ -36,17 +39,18 @@ Run inside `browsers/`:
 
 ```bash
 pnpm install
-make build          # vite x3 + assemble dist/v2 + dist/v3
+make build          # vite x3 + assemble typescript/dist/v2 + typescript/dist/v3
 make package        # + download/chess-com-companion-v{2,3}.{zip,xpi,crx}
-pnpm run typecheck && pnpm run test   # strict TS, 80% coverage thresholds
-pnpm run lint:check # eslint without --fix (CI)
+make safari         # macOS Swift/Xcode wrapper package
+make typecheck && make test-coverage  # strict TS, 80% coverage thresholds
+make lint-check     # eslint without --fix (CI)
 ```
 
 ## Conventions
 
-- Strict TypeScript, no `any`; feature logic stays in `src/features/<name>/`,
-  never inlined in content scripts.
-- Lichess URLs only via `src/integrations/lichess/urls.ts` — verified
+- Strict TypeScript, no `any`; feature logic stays in
+  `typescript/src/features/<name>/`, never inlined in content scripts.
+- Lichess URLs only via `typescript/src/integrations/lichess/urls.ts` — verified
   `/analysis/{fen}` and `/paste` formats; no invented params or private APIs.
 - PGN/FEN extractors (`game-review/pgn-extractor.ts`,
   `opening-explorer/fen-extractor.ts`) are shared — other features import them.
@@ -54,4 +58,4 @@ pnpm run lint:check # eslint without --fix (CI)
   the floating widget and options page talk to the background through
   `chess-com-companion:*` messages.
 - Scope restrictions (no account bypass, no gameplay assistance, no backend) are
-  contractual — see `docs/spec.md`.
+  contractual — see `browsers/AGENTS.md` § Product contract.

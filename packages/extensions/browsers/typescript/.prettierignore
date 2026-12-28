@@ -1,9 +1,5 @@
 dist/
 .build/
-download/
 coverage/
 node_modules/
 pnpm-lock.yaml
-
-safari/Resources/
-safari/build/

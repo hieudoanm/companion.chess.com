@@ -13,7 +13,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-browsers-extensions-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group:
+    'ci-browsers-extensions-${{ github.workflow }}-${{
+    github.event.pull_request.number || github.ref }}'
   cancel-in-progress: true
 
 jobs:
@@ -40,35 +42,34 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck extension
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm run typecheck
 
       - name: Lint extension
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm run lint:check
 
       - name: Format check extension
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm run format:check
 
       - name: Test extension (coverage)
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm run test:coverage
 
       - name: Build extension (MV2 + MV3)
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: make build
 
       - name: Lint extension manifests (MV2)
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm exec web-ext lint --source-dir dist/v2
 
       # dist/v2 + dist/v3 are already built — package them as
       # download/chess-com-companion-v{2,3}.{zip,xpi,crx}.
       - name: Package extension artifacts
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: make zip xpi crx
-
 
       - name: Upload extension artifacts
         uses: actions/upload-artifact@v7.0.2
@@ -99,8 +100,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Package extension artifacts
-        working-directory: packages/extensions/browsers
-        run: make zip xpi crx
+        working-directory: packages/extensions/browsers/typescript
+        run: make package
       - name: Package Safari extension
         working-directory: packages/extensions/browsers
         run: make safari

@@ -20,14 +20,6 @@ export default defineConfig([
   },
   tseslint.configs.recommended,
   {
-    ignores: [
-      'dist/**',
-      'node_modules/**',
-      'coverage/**',
-      '.build/**',
-      'download/**',
-      'safari/Resources/**',
-      'safari/build/**',
-    ],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', '.build/**'],
   },
 ]);

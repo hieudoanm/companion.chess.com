@@ -1,15 +1,15 @@
 # 12 — Operations
 
-- **Chess.com DOM drift:** the primary operational risk — selectors are
-  paired CSS + regex with silent fallback; when a feature stops appearing,
-  update the selector map, never widen host permissions.
+- **Chess.com DOM drift:** the primary operational risk — selectors are paired
+  CSS + regex with silent fallback; when a feature stops appearing, update the
+  selector map, never widen host permissions.
 - **Releases:** extension artifacts are versioned `chess-com-companion-v{2,3}`;
-  `lib/downloads.ts` and the landing downloads page must stay in sync with
-  the Makefile artifact names.
-- **Rollback:** Pages redeploys from `master`; extension users pin a
-  release — publish a new patch rather than mutating old artifacts.
-- **Security:** content scripts stay scoped to chess.com; no credentials,
-  no analytics.
+  `src/app/downloads/page.tsx` and the landing downloads page must stay in sync
+  with the Makefile artifact names.
+- **Rollback:** Pages redeploys from `master`; extension users pin a release —
+  publish a new patch rather than mutating old artifacts.
+- **Security:** content scripts stay scoped to chess.com; no credentials, no
+  analytics.
 
 ---
 
@@ -28,8 +28,8 @@ cd packages/extensions/browsers && make build && make package
 
 ## Content workflow
 
-- Articles: add Markdown under `packages/landing/md/blog/` with
-  frontmatter; `lib/articles.ts` picks it up.
+- Articles: add Markdown under `packages/landing/md/blog/` with frontmatter;
+  `lib/articles.ts` picks it up.
 - Mini-apps: update the committed JSON payload + registry in
   `src/app/visualisation/apps.ts` (stats) / `src/app/apps/apps.ts` (practice).
 - Mars notebooks: run `.mars` files to regenerate data payloads.
@@ -45,5 +45,5 @@ Chess.com changes its DOM regularly. When a feature disappears:
 ## Security
 
 - Host permissions scoped to chess.com only.
-- No analytics, no credential handling; Lichess navigation carries only
-  public FEN/PGN context.
+- No analytics, no credential handling; Lichess navigation carries only public
+  FEN/PGN context.

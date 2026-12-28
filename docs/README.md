@@ -29,10 +29,10 @@ Delivery roadmap
 
 ## 1. Product vision
 
-A personal chess hub: a static Next.js site with interactive chess.com
-stats mini-apps and Markdown articles, plus **Chess.com Companion** — an
-open-source browser extension that replaces Chess.com premium features
-with free Lichess.org alternatives, injected into the Chess.com UI.
+A personal chess hub: a static Next.js site with interactive chess.com stats
+mini-apps and Markdown articles, plus **Chess.com Companion** — an open-source
+browser extension that replaces Chess.com premium features with free Lichess.org
+alternatives, injected into the Chess.com UI.
 
 ## 2. Target users
 
@@ -56,8 +56,8 @@ See [`01-requirements.md`](01-requirements.md).
 
 ### Journey A — Unlock a premium feature
 
-1. On chess.com, click a premium entry point (Gold puzzles, Platinum
-   review, Diamond insights).
+1. On chess.com, click a premium entry point (Gold puzzles, Platinum review,
+   Diamond insights).
 2. Chess.com Companion offers the free Lichess equivalent with FEN/PGN context.
 
 ### Journey B — Read/browse the hub
@@ -69,7 +69,7 @@ See [`01-requirements.md`](01-requirements.md).
 | Surface                        | Purpose                                                                                            |
 | ------------------------------ | -------------------------------------------------------------------------------------------------- |
 | `packages/landing`             | Next.js 16 static site: `/`, `/apps/[slug]`, `/visualisation/[slug]`, `/blog/[slug]`, `/downloads` |
-| `packages/extensions/browsers` | Chess.com Companion — Vite + TS, MV2 + MV3 builds                                                  |
+| `packages/extensions/browsers` | Chess.com Companion — `typescript/` MV2 + MV3 web extension, `swift/` Safari wrapper               |
 | `scripts/`                     | install.sh / install-local.sh for the extension                                                    |
 
 ## 7. Technical architecture
@@ -78,9 +78,8 @@ See [`04-architecture.md`](04-architecture.md) .
 
 ## 8. Current implementation status
 
-Landing site live with apps/blog/downloads; extension ships MV2+MV3
-builds with `make build`/`make package`; CI deploys Pages and release
-artifacts.
+Landing site live with apps/blog/downloads; extension ships MV2+MV3 builds with
+`make build`/`make package`; CI deploys Pages and release artifacts.
 
 ## 9. Non-functional requirements
 
@@ -96,7 +95,8 @@ See [`09-testing-strategy.md`](09-testing-strategy.md).
 
 ## 12. Deployment
 
-See [`11-deployment.md`](11-deployment.md) and [`12-operations.md`](12-operations.md).
+See [`11-deployment.md`](11-deployment.md) and
+[`12-operations.md`](12-operations.md).
 
 ## 13. Contributing
 

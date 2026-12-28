@@ -4,7 +4,7 @@
   "private": true,
   "description": "Chess.com Companion - replace Chess.com premium features with free Lichess.org alternatives",
   "scripts": {
-    "clean": "rimraf dist .build download",
+    "clean": "make clean",
     "build": "make build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
@@ -13,8 +13,7 @@
     "lint:check": "eslint .",
     "format": "prettier --cache --write .",
     "format:check": "prettier --cache --check .",
-    "package": "make package",
-    "safari": "make safari"
+    "package": "make package"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
