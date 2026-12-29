@@ -2,6 +2,8 @@
 //! archives. Mirrors the `spotify-wrapped` command surface: `analyze`,
 //! `json`, `report`, `export`, `doctor`.
 
+mod figlet;
+
 mod fetch;
 
 use std::fs;
@@ -176,6 +178,7 @@ fn run_doctor(user: &str, year: Option<i64>, json: bool) -> Result<()> {
 }
 
 fn main() -> Result<()> {
+    eprintln!("{}", figlet::self_banner());
     let cli = Cli::parse();
     match cli.command {
         Command::Analyze { user, year, json } => run_analyze(&user, resolve_year(year), json),
