@@ -25,21 +25,6 @@ learning.
 | ------------------------------------------------- | --------------------------------------------------- |
 | ![Apps](packages/landing/screenshots/01-apps.png) | ![Posts](packages/landing/screenshots/03-posts.png) |
 
-## Table of Contents
-
-- [Chess.com Companion](#chesscom-companion)
-  - [Table of Contents](#table-of-contents)
-  - [Features](#features)
-  - [Get Started](#get-started)
-    - [Install the extension](#install-the-extension)
-    - [Requirements](#requirements)
-  - [Feature compatibility](#feature-compatibility)
-  - [How it works](#how-it-works)
-  - [Packages](#packages)
-  - [Development](#development)
-  - [Contributing](#contributing)
-  - [License](#license)
-
 ## Features
 
 - **Premium feature replacement** — detects Chess.com's paid entry points (Gold
@@ -124,57 +109,9 @@ engine analysis on `lichess.org/analysis` is the supported alternative.
   preferences persist in `chrome.storage.sync` under
   `chessComCompanion.settings`.
 
-## Repository layout
-
-```text
-packages/
-  landing/              # Next.js static site → GitHub Pages at /companion.chess.com
-  extensions/browsers/   # Chess.com Companion (Vite + TypeScript, MV2 + MV3)
-crates/                 # Rust workspace — chess.com Wrapped analysis
-  chess-com-core/       # public-API game parsing + Wrapped report (wasm-portable)
-  chess-com-cli/        # `chess-com` binary (analyze/json/report/export/doctor)
-  chess-com-wasm/       # wasm-bindgen wrapper for in-browser analysis
-```
-
-- `packages/landing` — marketing page, downloads page, and Markdown articles
-  (`md/blog/`) plus executable `.mars` notebooks (`mars/posts/`). Static export
-  only; `basePath`/`assetPrefix` are `/companion.chess.com` in production.
-- `packages/extensions/browsers` — the extension itself (see its
-  [`README.md`](packages/extensions/browsers/README.md) and `AGENTS.md`).
-
-## Development
-
-Landing site (pnpm 12 + Turborepo from the repo root):
-
-```bash
-pnpm install
-pnpm dev            # landing on :3000 with basePath /companion.chess.com
-pnpm build          # → packages/landing/out/
-pnpm typecheck && pnpm lint && pnpm test
-```
-
-Extension:
-
-```bash
-cd packages/extensions/browsers
-pnpm install
-pnpm run typecheck   # tsc --noEmit (strict, no any)
-pnpm run test        # vitest, 80% coverage thresholds
-pnpm run lint        # eslint --fix (lint:check in CI)
-pnpm run format      # prettier
-make build           # vite x3 + assemble dist/v2 + dist/v3
-make package         # + chess-com-companion-v{2,3}.{zip,xpi,crx}
-```
-
-Shared landing molecules (`Navbar`, `Hero`, `Features`, `CTA`, `Footer`,
-`SectionHead`, `Terminal`, `ThemeToggle`) are byte-identical across
-`hieudoanm/*/packages/landing` repos — pass content via props, do not fork.
-
 ## Contributing
 
-Bug reports and selector updates are the most valuable contributions — Chess.com
-changes its markup often, and selectors live in `src/content/dom/selectors.ts`
-(`FEATURE_ANCHORS`). Please read [`AGENTS.md`](AGENTS.md) first.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
