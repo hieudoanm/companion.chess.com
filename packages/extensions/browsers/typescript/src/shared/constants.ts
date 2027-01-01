@@ -10,6 +10,6 @@ export const CHESS_MATCHES = [
 export const LICHHESS_BASE = 'https://lichess.org';
 
 export const SETTINGS_STORAGE_KEY = 'chessComCompanion.settings';
-export const DATA_ATTRIBUTE = 'data-@companion.chess.com/browser';
-export const STYLE_ELEMENT_ID = '@companion.chess.com/browser-styles';
-export const LINK_CLASS = '@companion.chess.com/browser-link';
+export const DATA_ATTRIBUTE = 'data-chess-com-companion';
+export const STYLE_ELEMENT_ID = 'chess-com-companion-styles';
+export const LINK_CLASS = 'chess-com-companion-link';

@@ -1,7 +1,7 @@
 TYPESCRIPT_DIR = ../typescript
 V3 = $(TYPESCRIPT_DIR)/dist/v3
 ARTIFACTS = ../download
-NAME = @companion.chess.com/browser
+NAME = chess-com-companion
 SAFARI_APP = Chess.com Companion
 SAFARI_IDENTITY ?= -
 

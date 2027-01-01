@@ -1,15 +1,16 @@
 ## Chess.com Companion — latest build
 
-A free, open-source browser extension that unlocks Chess.com premium features —
-analysis board arrows, move classifications and game review critiques — by
-wiring in free Lichess.org alternatives. No account, no telemetry.
+A free, open-source browser extension that unlocks Chess.com premium
+features — analysis board arrows, move classifications and game review
+critiques — by wiring in free Lichess.org alternatives. No account, no
+telemetry.
 
 ### Downloads
 
-| Browser                | Assets                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Chromium (MV3)         | [@companion.chess.com/browser-v3.crx](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/@companion.chess.com/browser-v3.crx) · [@companion.chess.com/browser-v3.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/@companion.chess.com/browser-v3.zip) · [@companion.chess.com/browser-v3.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/@companion.chess.com/browser-v3.xpi) |
-| Firefox / legacy (MV2) | [@companion.chess.com/browser-v2.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/@companion.chess.com/browser-v2.xpi) · [@companion.chess.com/browser-v2.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/@companion.chess.com/browser-v2.zip)                                                                                                                                                        |
+| Browser                | Assets                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chromium (MV3)         | [chess-com-companion-v3.crx](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v3.crx) · [chess-com-companion-v3.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v3.zip) · [chess-com-companion-v3.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v3.xpi) |
+| Firefox / legacy (MV2) | [chess-com-companion-v2.xpi](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v2.xpi) · [chess-com-companion-v2.zip](https://github.com/hieudoanm/companion.chess.com/releases/latest/download/chess-com-companion-v2.zip)                                                                                                                                      |
 
 Or install from the command line:
 
@@ -20,11 +21,11 @@ curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.chess.com/maste
 
 ### Install
 
-- **Chrome/Edge/Brave** — drag `@companion.chess.com/browser-v3.crx` onto
-  `chrome://extensions`, or unzip `@companion.chess.com/browser-v3.zip` and
+- **Chrome/Edge/Brave** — drag `chess-com-companion-v3.crx` onto
+  `chrome://extensions`, or unzip `chess-com-companion-v3.zip` and
   _Load unpacked_.
 - **Firefox** — open `about:debugging` → _This Firefox_ → _Load Temporary
-  Add-on_ → pick `@companion.chess.com/browser-v2.xpi`.
+  Add-on_ → pick `chess-com-companion-v2.xpi`.
 
 ### Links
 

@@ -36,8 +36,7 @@ export interface FloatingWidgetController {
   setStatus: (message: string, isError?: boolean) => void;
 }
 
-export const FLOATING_WIDGET_ID =
-  '@companion.chess.com/browser-floating-widget';
+export const FLOATING_WIDGET_ID = 'chess-com-companion-floating-widget';
 
 const FEATURE_LABELS: Record<FeatureId, string> = Object.fromEntries(
   FEATURE_MAPPINGS.map((mapping) => [mapping.id, mapping.name])

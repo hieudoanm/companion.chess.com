@@ -1,5 +1,5 @@
 {
-  "name": "@companion.chess.com/browser",
+  "name": "chess-com-companion",
   "version": "0.0.1",
   "private": true,
   "description": "Chess.com Companion - replace Chess.com premium features with free Lichess.org alternatives",

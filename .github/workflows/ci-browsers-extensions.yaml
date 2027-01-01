@@ -73,7 +73,7 @@ jobs:
         run: pnpm exec web-ext lint --source-dir dist/v2
 
       # dist/v2 + dist/v3 are already built — package them as
-      # download/@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}.
+      # download/chess-com-companion-v{2,3}.{zip,xpi,crx}.
       - name: Package extension artifacts
         working-directory: packages/extensions/browsers/typescript
         run: make zip xpi crx

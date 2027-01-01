@@ -30,7 +30,7 @@ existing Chess.com interface — this is not a simple PGN importer.
 - `swift/` — SwiftUI host app, Safari web-extension handler and Xcode project
 - `swift/Resources/` — generated copy of `typescript/dist/v3`; do not edit it
 - `download/` — final shared artifacts:
-  `@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}` plus Safari zip
+  `chess-com-companion-v{2,3}.{zip,xpi,crx}` plus Safari zip
 
 Dependency direction is artifact-based:
 `typescript/src → typescript/dist/v3 → swift/Resources → Safari .appex/.app`.
@@ -41,7 +41,7 @@ Run from `packages/extensions/browsers`:
 
 ```bash
 make build          # TypeScript vite x3 + assemble typescript/dist/v2 + dist/v3
-make package        # + download/@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}
+make package        # + download/chess-com-companion-v{2,3}.{zip,xpi,crx}
 make safari         # refresh TypeScript build, copy to swift/Resources, xcodebuild
 ```
 
@@ -80,7 +80,7 @@ pnpm run format     # prettier
   other features import them for context transfer.
 - Settings persist via `chrome.storage.sync` under `chessComCompanion.settings`;
   options page and floating widget talk to the background worker through
-  `@companion.chess.com/browser:*` runtime messages.
+  `chess-com-companion:*` runtime messages.
 - `typescript/dist/v3` is the Chromium MV3 build; `typescript/dist/v2` is the
   Firefox/legacy MV2 build. `web-ext lint` on v3 reports expected
   Firefox-incompat errors; v2 should stay at 0 errors.

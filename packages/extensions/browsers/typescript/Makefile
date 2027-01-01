@@ -2,7 +2,7 @@ BUILD = .build
 V2 = dist/v2
 V3 = dist/v3
 ARTIFACTS = ../download
-NAME = @companion.chess.com/browser
+NAME = chess-com-companion
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Linux)
   CHROME := google-chrome

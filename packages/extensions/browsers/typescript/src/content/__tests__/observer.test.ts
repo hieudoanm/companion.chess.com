@@ -21,7 +21,7 @@ describe('startDomObserver', () => {
     const callback = vi.fn();
     const observer = startDomObserver(callback, 50);
     const link = document.createElement('a');
-    link.setAttribute('data-@companion.chess.com/browser-link', 'insights');
+    link.setAttribute('data-chess-com-companion-link', 'insights');
     document.body.appendChild(link);
     await vi.advanceTimersByTimeAsync(60);
     expect(callback).not.toHaveBeenCalled();

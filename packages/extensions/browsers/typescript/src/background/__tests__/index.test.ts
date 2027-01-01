@@ -124,7 +124,7 @@ describe('background message handler', () => {
     const listener = await importBackground(chromeMock);
 
     const outcome = (await dispatch(listener, {
-      type: '@companion.chess.com/browser:get-status',
+      type: 'chess-com-companion:get-status',
     })) as {
       result: boolean;
       response: {
@@ -148,7 +148,7 @@ describe('background message handler', () => {
     const features = { ...DEFAULT_SETTINGS.features, insights: false };
 
     const outcome = (await dispatch(listener, {
-      type: '@companion.chess.com/browser:save-settings',
+      type: 'chess-com-companion:save-settings',
       settings: { enabled: false, features },
     })) as { response: { ok: boolean } };
 
@@ -168,7 +168,7 @@ describe('background message handler', () => {
     const listener = await importBackground(chromeMock);
 
     const outcome = (await dispatch(listener, {
-      type: '@companion.chess.com/browser:reset-settings',
+      type: 'chess-com-companion:reset-settings',
     })) as { response: { ok: boolean } };
 
     expect(outcome.response.ok).toBe(true);
@@ -180,7 +180,7 @@ describe('background message handler', () => {
     const listener = await importBackground(chromeMock);
 
     const outcome = (await dispatch(listener, {
-      type: '@companion.chess.com/browser:open-options',
+      type: 'chess-com-companion:open-options',
     })) as { response: { ok: boolean } };
 
     expect(outcome.response.ok).toBe(true);
@@ -193,7 +193,7 @@ describe('background message handler', () => {
     const listener = await importBackground(chromeMock);
 
     const outcome = (await dispatch(listener, {
-      type: '@companion.chess.com/browser:get-player-insights',
+      type: 'chess-com-companion:get-player-insights',
       usernames: ['playerone', 'playertwo'],
     })) as {
       response: {
@@ -222,7 +222,7 @@ describe('background message handler', () => {
     const listener = await importBackground(chromeMock);
 
     const outcome = (await dispatch(listener, {
-      type: '@companion.chess.com/browser:get-player-insights',
+      type: 'chess-com-companion:get-player-insights',
       usernames: ['missing', 'playerone'],
     })) as {
       response: {
@@ -241,7 +241,7 @@ describe('background message handler', () => {
     const listener = await importBackground(chromeMock);
 
     const outcome = (await dispatch(listener, {
-      type: '@companion.chess.com/browser:get-player-insights',
+      type: 'chess-com-companion:get-player-insights',
       usernames: [],
     })) as { response: { ok: boolean; players: unknown[] } };
 

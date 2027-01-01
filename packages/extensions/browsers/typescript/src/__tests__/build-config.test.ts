@@ -23,8 +23,8 @@ describe('build packaging configuration', () => {
     };
     const makefile = readPackageFile('Makefile');
 
-    expect(packageJson.name).toBe('@companion.chess.com/browser');
-    expect(makefile).toContain('NAME = @companion.chess.com/browser');
+    expect(packageJson.name).toBe('chess-com-companion');
+    expect(makefile).toContain('NAME = chess-com-companion');
     for (const version of ['v2', 'v3'] as const) {
       expect(readManifest(version).name).toBe('Chess.com Companion');
     }
@@ -37,7 +37,7 @@ describe('build packaging configuration', () => {
     expect(v2.name).toBe(v3.name);
     expect(v2.version).toBe(v3.version);
     expect(v2.browser_specific_settings?.gecko?.id).toBe(
-      '@companion.chess.com/browser@hieudoanm.github.io'
+      'chess-com-companion@hieudoanm.github.io'
     );
   });
 

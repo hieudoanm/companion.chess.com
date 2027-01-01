@@ -11,7 +11,7 @@
   lives in `md/blog/` (Markdown + frontmatter) and `mars/posts/` (`.mars`
   notebooks); committed JSON payloads feed the mini-apps.
 - **`scripts/`** — `install.sh`/`install-local.sh` fetch or build the
-  `download/@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}` artifacts.
+  `download/chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts.
 
 ---
 
@@ -59,5 +59,5 @@ user settings ← chrome.storage.sync (per-feature toggles)
 ## Scripts
 
 `scripts/install*.sh` resolve release artifacts
-`download/@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}` — names shared with
-the extension Makefile and `packages/landing/src/app/downloads/page.tsx`.
+`download/chess-com-companion-v{2,3}.{zip,xpi,crx}` — names shared with the
+extension Makefile and `packages/landing/src/app/downloads/page.tsx`.

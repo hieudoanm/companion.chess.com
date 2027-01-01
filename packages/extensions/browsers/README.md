@@ -41,7 +41,7 @@ make build        # produces typescript/dist/v2 (Firefox/legacy) and typescript/
 make package      # zip + xpi + crx → download/
 ```
 
-Artifacts: `@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}` in `download/`.
+Artifacts: `chess-com-companion-v{2,3}.{zip,xpi,crx}` in `download/`.
 
 ## Develop
 
