@@ -97,7 +97,10 @@ const render = (status: StatusResponse): void => {
   `;
 
   const persist = (patch: Partial<Settings>): void => {
-    void send({ type: 'chess-com-companion:save-settings', settings: patch });
+    void send({
+      type: '@companion.chess.com/browser:save-settings',
+      settings: patch,
+    });
   };
 
   app
@@ -148,12 +151,14 @@ const render = (status: StatusResponse): void => {
     });
 
   app.querySelector('#reset')?.addEventListener('click', () => {
-    void send({ type: 'chess-com-companion:reset-settings' }).then(() => {
-      location.reload();
-    });
+    void send({ type: '@companion.chess.com/browser:reset-settings' }).then(
+      () => {
+        location.reload();
+      }
+    );
   });
 };
 
-void send<StatusResponse>({ type: 'chess-com-companion:get-status' }).then(
-  render
-);
+void send<StatusResponse>({
+  type: '@companion.chess.com/browser:get-status',
+}).then(render);

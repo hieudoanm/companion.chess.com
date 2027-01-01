@@ -3,9 +3,9 @@
 - **Chess.com DOM drift:** the primary operational risk — selectors are paired
   CSS + regex with silent fallback; when a feature stops appearing, update the
   selector map, never widen host permissions.
-- **Releases:** extension artifacts are versioned `chess-com-companion-v{2,3}`;
-  `src/app/downloads/page.tsx` and the landing downloads page must stay in sync
-  with the Makefile artifact names.
+- **Releases:** extension artifacts are versioned
+  `@companion.chess.com/browser-v{2,3}`; `src/app/downloads/page.tsx` and the
+  landing downloads page must stay in sync with the Makefile artifact names.
 - **Rollback:** Pages redeploys from `master`; extension users pin a release —
   publish a new patch rather than mutating old artifacts.
 - **Security:** content scripts stay scoped to chess.com; no credentials, no
@@ -23,7 +23,7 @@ cd packages/extensions/browsers && make build && make package
 ## Releases
 
 - Extension artifacts attach to GitHub Releases; naming contract:
-  `chess-com-companion-v{2,3}.{zip,xpi,crx}`.
+  `@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}`.
 - Landing deploys automatically from `master` via CI → GitHub Pages.
 
 ## Content workflow

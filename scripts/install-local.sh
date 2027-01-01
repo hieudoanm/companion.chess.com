@@ -25,9 +25,9 @@ usage() {
   cat <<'EOF'
 Usage: install-local.sh [--chrome|--firefox] [DEST]
 
-  --chrome     Build the MV3 extension and unpack chess-com-companion-v3.zip
+  --chrome     Build the MV3 extension and unpack @companion.chess.com/browser-v3.zip
                for Chrome/Edge/Chromium (default)
-  --firefox    Build the MV2 extension and install chess-com-companion-v2.xpi
+  --firefox    Build the MV2 extension and install @companion.chess.com/browser-v2.xpi
                for Firefox
 
 DEST is the extension directory for --chrome, or the download directory for
@@ -59,8 +59,8 @@ build_extension() {
   (cd "$REPO_ROOT" && pnpm install --frozen-lockfile)
   log "Building extension package (vite + dist + artifacts)"
   (cd "$BROWSER_DIR" && make package)
-  local xpi="$BROWSER_DIR/download/chess-com-companion-v2.xpi"
-  local zip="$BROWSER_DIR/download/chess-com-companion-v3.zip"
+  local xpi="$BROWSER_DIR/download/@companion.chess.com/browser-v2.xpi"
+  local zip="$BROWSER_DIR/download/@companion.chess.com/browser-v3.zip"
   [[ -f "$xpi" ]] || die "Expected $xpi after make package"
   [[ -f "$zip" ]] || die "Expected $zip after make package"
 }
@@ -69,9 +69,9 @@ build_extension() {
 install_chrome() {
   build_extension
   local dir="$DEST"
-  [ -z "$dir" ] && dir="$HOME/.local/share/chess-com-companion/chrome-extension"
+  [ -z "$dir" ] && dir="$HOME/.local/share/@companion.chess.com/browser/chrome-extension"
   mkdir -p "$dir"
-  unzip -q -o "$BROWSER_DIR/download/chess-com-companion-v3.zip" -d "$dir"
+  unzip -q -o "$BROWSER_DIR/download/@companion.chess.com/browser-v3.zip" -d "$dir"
   log "Unpacked extension to $dir"
   cat <<EOF
 
@@ -89,14 +89,14 @@ install_firefox() {
   local dir="$DEST"
   [ -z "$dir" ] && dir="$HOME/Downloads"
   mkdir -p "$dir"
-  cp "$BROWSER_DIR/download/chess-com-companion-v2.xpi" "$dir/chess-com-companion-v2.xpi"
-  log "Installed $dir/chess-com-companion-v2.xpi"
+  cp "$BROWSER_DIR/download/@companion.chess.com/browser-v2.xpi" "$dir/@companion.chess.com/browser-v2.xpi"
+  log "Installed $dir/@companion.chess.com/browser-v2.xpi"
   cat <<EOF
 
 Next steps (Firefox):
   1. Open about:debugging#/runtime/this-firefox
   2. Click "Load Temporary Add-on…" and pick:
-       $dir/chess-com-companion-v2.xpi
+       $dir/@companion.chess.com/browser-v2.xpi
   For a permanent install, the .xpi must be signed — self-hosted unsigned
   extensions are not accepted by release Firefox.
 EOF

@@ -9,24 +9,24 @@ import { mergeWithDefaults } from '../settings/storage';
 import { fetchPlayerInsight } from '../integrations/chess-com/api';
 
 interface StatusMessage {
-  type: 'chess-com-companion:get-status';
+  type: '@companion.chess.com/browser:get-status';
 }
 
 interface SaveMessage {
-  type: 'chess-com-companion:save-settings';
+  type: '@companion.chess.com/browser:save-settings';
   settings: Partial<Settings>;
 }
 
 interface ResetMessage {
-  type: 'chess-com-companion:reset-settings';
+  type: '@companion.chess.com/browser:reset-settings';
 }
 
 interface OpenOptionsMessage {
-  type: 'chess-com-companion:open-options';
+  type: '@companion.chess.com/browser:open-options';
 }
 
 interface PlayerInsightsMessage {
-  type: 'chess-com-companion:get-player-insights';
+  type: '@companion.chess.com/browser:get-player-insights';
   usernames: unknown;
 }
 
@@ -121,21 +121,21 @@ const getPlayerInsights = async (value: unknown): Promise<unknown> => {
 
 const handleMessage = async (message: Message): Promise<unknown> => {
   switch (message.type) {
-    case 'chess-com-companion:get-status':
+    case '@companion.chess.com/browser:get-status':
       return getStatus();
-    case 'chess-com-companion:save-settings': {
+    case '@companion.chess.com/browser:save-settings': {
       const current = await loadSettings();
       const next = mergeWithDefaults({ ...current, ...message.settings });
       await saveSettings(next);
       return { ok: true };
     }
-    case 'chess-com-companion:reset-settings':
+    case '@companion.chess.com/browser:reset-settings':
       await resetSettings();
       return { ok: true };
-    case 'chess-com-companion:open-options':
+    case '@companion.chess.com/browser:open-options':
       chrome.runtime.openOptionsPage();
       return { ok: true };
-    case 'chess-com-companion:get-player-insights':
+    case '@companion.chess.com/browser:get-player-insights':
       return getPlayerInsights(message.usernames);
     default:
       return { ok: false };

@@ -37,7 +37,7 @@ const installChrome = (
     (message: { type?: string }, callback: (response: unknown) => void) => {
       sent.push(message);
       callback(
-        message.type === 'chess-com-companion:get-status'
+        message.type === '@companion.chess.com/browser:get-status'
           ? status
           : { ok: true }
       );
@@ -70,7 +70,7 @@ const savedMessages = (runtime: RuntimeMock): Array<{ settings?: unknown }> =>
       typeof message === 'object' &&
       message !== null &&
       (message as { type?: unknown }).type ===
-        'chess-com-companion:save-settings'
+        '@companion.chess.com/browser:save-settings'
   );
 
 describe('options page', () => {
@@ -207,7 +207,7 @@ describe('options page', () => {
       document.querySelector<HTMLInputElement>('#transferContext')?.checked
     ).toBe(false);
     expect(runtime.sent[0]).toEqual({
-      type: 'chess-com-companion:get-status',
+      type: '@companion.chess.com/browser:get-status',
     });
   });
 
@@ -218,7 +218,7 @@ describe('options page', () => {
     await flush();
 
     expect(runtime.sent).toContainEqual({
-      type: 'chess-com-companion:reset-settings',
+      type: '@companion.chess.com/browser:reset-settings',
     });
   });
 });

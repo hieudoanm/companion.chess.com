@@ -135,7 +135,7 @@ const syncPlayerInsights = (): void => {
   syncWidget();
 
   void send<PlayerInsightsResponse>({
-    type: 'chess-com-companion:get-player-insights',
+    type: '@companion.chess.com/browser:get-player-insights',
     usernames,
   }).then((response) => {
     if (request !== playerInsightsRequest || key !== playerInsightsKey) return;
@@ -174,7 +174,7 @@ const persistSettings = async (patch: Partial<Settings>): Promise<void> => {
   widget?.setStatus('Saving settings…');
 
   const response = await send<{ ok?: boolean }>({
-    type: 'chess-com-companion:save-settings',
+    type: '@companion.chess.com/browser:save-settings',
     settings: patch,
   });
   if (!response?.ok) {
@@ -188,12 +188,12 @@ const persistSettings = async (patch: Partial<Settings>): Promise<void> => {
 };
 
 const openSettings = (): void => {
-  void send({ type: 'chess-com-companion:open-options' });
+  void send({ type: '@companion.chess.com/browser:open-options' });
 };
 
 const initializeWidget = async (): Promise<void> => {
   const status = await send<StatusResponse>({
-    type: 'chess-com-companion:get-status',
+    type: '@companion.chess.com/browser:get-status',
   });
   if (status) {
     lichess = status.lichess;

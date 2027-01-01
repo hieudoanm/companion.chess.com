@@ -45,7 +45,7 @@ const installChrome = (initialSettings: unknown): RuntimeMock => {
       callback: (response: unknown) => void
     ) => {
       sent.push(message);
-      if (message.type === 'chess-com-companion:get-status') {
+      if (message.type === '@companion.chess.com/browser:get-status') {
         callback({
           name: 'Chess.com Companion',
           version: '0.0.1',
@@ -54,7 +54,7 @@ const installChrome = (initialSettings: unknown): RuntimeMock => {
         });
         return;
       }
-      if (message.type === 'chess-com-companion:get-player-insights') {
+      if (message.type === '@companion.chess.com/browser:get-player-insights') {
         callback({
           ok: true,
           players: (message.usernames ?? []).map((username) => ({
@@ -65,7 +65,7 @@ const installChrome = (initialSettings: unknown): RuntimeMock => {
         });
         return;
       }
-      if (message.type === 'chess-com-companion:save-settings') {
+      if (message.type === '@companion.chess.com/browser:save-settings') {
         const current = mergeWithDefaults(storedSettings);
         storedSettings = mergeWithDefaults({
           ...current,
@@ -135,7 +135,9 @@ describe('content script integration', () => {
       shadow().querySelector<HTMLInputElement>('input[data-master-enabled]')
         ?.checked
     ).toBe(false);
-    expect(document.querySelector('.chess-com-companion-link')).toBeNull();
+    expect(
+      document.querySelector('.@companion.chess.com/browser-link')
+    ).toBeNull();
 
     shadow()
       .querySelector<HTMLInputElement>('input[data-master-enabled]')
@@ -143,14 +145,16 @@ describe('content script integration', () => {
     await flush();
 
     expect(runtime.sent).toContainEqual({
-      type: 'chess-com-companion:save-settings',
+      type: '@companion.chess.com/browser:save-settings',
       settings: { enabled: true },
     });
     expect(
       shadow().querySelector<HTMLInputElement>('input[data-master-enabled]')
         ?.checked
     ).toBe(true);
-    expect(document.querySelector('.chess-com-companion-link')).not.toBeNull();
+    expect(
+      document.querySelector('.@companion.chess.com/browser-link')
+    ).not.toBeNull();
 
     const rating = document.querySelector<HTMLElement>('.user-rating');
     expect(rating?.style.display).toBe('none');
@@ -159,7 +163,7 @@ describe('content script integration', () => {
     await flush();
 
     expect(runtime.sent).toContainEqual({
-      type: 'chess-com-companion:save-settings',
+      type: '@companion.chess.com/browser:save-settings',
       settings: { focusMode: false },
     });
     expect(rating?.style.display).toBe('inline-block');
@@ -169,7 +173,7 @@ describe('content script integration', () => {
       ?.click();
     await flush();
     expect(runtime.sent).toContainEqual({
-      type: 'chess-com-companion:open-options',
+      type: '@companion.chess.com/browser:open-options',
     });
 
     runtime.setStoredSettings(cloneSettings({ enabled: false }));
@@ -183,7 +187,9 @@ describe('content script integration', () => {
     );
     await flush();
 
-    expect(document.querySelector('.chess-com-companion-link')).toBeNull();
+    expect(
+      document.querySelector('.@companion.chess.com/browser-link')
+    ).toBeNull();
     expect(
       shadow().querySelector<HTMLInputElement>('input[data-master-enabled]')
         ?.checked
@@ -202,7 +208,7 @@ describe('content script integration', () => {
     await flush();
 
     expect(runtime.sent).toContainEqual({
-      type: 'chess-com-companion:get-player-insights',
+      type: '@companion.chess.com/browser:get-player-insights',
       usernames: ['BottomPlayer', 'TopPlayer'],
     });
     expect(shadow().textContent).toContain('Players');

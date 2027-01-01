@@ -52,7 +52,7 @@ Extension specifics (`packages/extensions/browsers`):
 
 ```bash
 make build          # vite builds + assembles typescript/dist/v2 (Firefox MV2) and typescript/dist/v3 (Chromium MV3)
-make package        # + download/chess-com-companion-v{2,3}.{zip,xpi,crx}
+make package        # + download/@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}
 make safari         # macOS Swift/Xcode wrapper package
 make lint-check     # eslint without --fix
 ```

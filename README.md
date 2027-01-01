@@ -105,7 +105,7 @@ engine analysis on `lichess.org/analysis` is the supported alternative.
   in `src/integrations/lichess/urls.ts` using verified formats
   (`/analysis/{fen}`, `/paste`).
 - **Settings** — the in-page floating widget + options page talk to the
-  background worker through `chess-com-companion:*` runtime messages;
+  background worker through `@companion.chess.com/browser:*` runtime messages;
   preferences persist in `chrome.storage.sync` under
   `chessComCompanion.settings`.
 

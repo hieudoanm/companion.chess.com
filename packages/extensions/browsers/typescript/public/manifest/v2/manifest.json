@@ -32,7 +32,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "chess-com-companion@hieudoanm.github.io",
+      "id": "@companion.chess.com/browser@hieudoanm.github.io",
       "strict_min_version": "109.0"
     }
   }

@@ -18,7 +18,7 @@ Run these before opening a PR — CI runs the same commands:
 pnpm typecheck
 pnpm lint
 pnpm test
-pnpm build            # or scoped: pnpm --filter chess-com-companion build
+pnpm build            # or scoped: pnpm --filter @companion.chess.com/browser build
 ```
 
 Git hooks (installed by `pnpm install` via `prepare`): `.husky/pre-commit` runs
@@ -33,9 +33,10 @@ follow Conventional Commits (`feat:`, `fix:`, `docs:`, …).
   feature logic lives in `src/features/<name>/` modules.
 - Lichess URLs are built only in `src/integrations/lichess/urls.ts` — use
   verified URL formats, do not invent params.
-- Release asset names are a contract: `chess-com-companion-v{2,3}.{zip,xpi,crx}`
-  (see `packages/extensions/browsers/Makefile` and the landing downloads page) —
-  keep CI, `scripts/install*.sh`, and the downloads page in sync.
+- Release asset names are a contract:
+  `@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}` (see
+  `packages/extensions/browsers/Makefile` and the landing downloads page) — keep
+  CI, `scripts/install*.sh`, and the downloads page in sync.
 - `packages/landing` is a static export (`output: "export"`); `basePath` is
   `/companion.chess.com` in production.
 - Respect the scope restrictions in the extension spec: no account bypasses, no

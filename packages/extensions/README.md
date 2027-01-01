@@ -1,8 +1,9 @@
 # packages/extensions — Chess.com Companion browser extension
 
-`chess-com-companion` — open-source browser extension that replaces Chess.com
-premium features with free Lichess.org alternatives. Vite + TypeScript, MV2 +
-MV3 from one sourcebase. See `browsers/AGENTS.md` for the full spec.
+`@companion.chess.com/browser` — open-source browser extension that replaces
+Chess.com premium features with free Lichess.org alternatives. Vite +
+TypeScript, MV2 + MV3 from one sourcebase. See `browsers/AGENTS.md` for the full
+spec.
 
 ## Features
 
@@ -31,7 +32,8 @@ aggregated in `browsers/typescript/src/features/index.ts` (each declares
   `browsers/typescript/dist/v3` (Chromium MV3)
 - `browsers/swift/` — Swift/Xcode Safari wrapper consuming only the generated
   MV3 artifact
-- `browsers/download/` — `chess-com-companion-v{2,3}.{zip,xpi,crx}` artifacts
+- `browsers/download/` — `@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}`
+  artifacts
 
 ## Commands
 
@@ -40,7 +42,7 @@ Run inside `browsers/`:
 ```bash
 pnpm install
 make build          # vite x3 + assemble typescript/dist/v2 + typescript/dist/v3
-make package        # + download/chess-com-companion-v{2,3}.{zip,xpi,crx}
+make package        # + download/@companion.chess.com/browser-v{2,3}.{zip,xpi,crx}
 make safari         # macOS Swift/Xcode wrapper package
 make typecheck && make test-coverage  # strict TS, 80% coverage thresholds
 make lint-check     # eslint without --fix (CI)
@@ -56,6 +58,6 @@ make lint-check     # eslint without --fix (CI)
   `opening-explorer/fen-extractor.ts`) are shared — other features import them.
 - Settings persist via `chrome.storage.sync` under `chessComCompanion.settings`;
   the floating widget and options page talk to the background through
-  `chess-com-companion:*` messages.
+  `@companion.chess.com/browser:*` messages.
 - Scope restrictions (no account bypass, no gameplay assistance, no backend) are
   contractual — see `browsers/AGENTS.md` § Product contract.

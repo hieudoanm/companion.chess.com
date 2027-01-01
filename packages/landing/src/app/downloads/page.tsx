@@ -21,8 +21,14 @@ const CELLS: DownloadCell[] = [
     icon: PiGoogleChromeLogo,
     desc: 'Chrome, Edge, Brave, Arc — Manifest V3 build.',
     assets: [
-      { label: '.crx', href: `${RELEASES}/chess-com-companion-v3.crx` },
-      { label: '.zip', href: `${RELEASES}/chess-com-companion-v3.zip` },
+      {
+        label: '.crx',
+        href: `${RELEASES}/@companion.chess.com/browser-v3.crx`,
+      },
+      {
+        label: '.zip',
+        href: `${RELEASES}/@companion.chess.com/browser-v3.zip`,
+      },
     ],
   },
   {
@@ -30,8 +36,14 @@ const CELLS: DownloadCell[] = [
     icon: FaFirefox,
     desc: 'Firefox and other WebExtensions-compatible browsers — Manifest V2 build.',
     assets: [
-      { label: '.xpi', href: `${RELEASES}/chess-com-companion-v2.xpi` },
-      { label: '.zip', href: `${RELEASES}/chess-com-companion-v2.zip` },
+      {
+        label: '.xpi',
+        href: `${RELEASES}/@companion.chess.com/browser-v2.xpi`,
+      },
+      {
+        label: '.zip',
+        href: `${RELEASES}/@companion.chess.com/browser-v2.zip`,
+      },
     ],
   },
   {
@@ -41,7 +53,7 @@ const CELLS: DownloadCell[] = [
     assets: [
       {
         label: '.zip',
-        href: `${RELEASES}/chess-com-companion-safari.zip`,
+        href: `${RELEASES}/@companion.chess.com/browser-safari.zip`,
       },
     ],
   },

@@ -14,9 +14,9 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [--chrome|--firefox] [DEST]
 
-  --chrome     Download and unpack the MV3 extension (chess-com-companion-v3.zip)
+  --chrome     Download and unpack the MV3 extension (@companion.chess.com/browser-v3.zip)
                for Chrome/Edge/Chromium (default)
-  --firefox    Download the MV2 extension (chess-com-companion-v2.xpi) for Firefox
+  --firefox    Download the MV2 extension (@companion.chess.com/browser-v2.xpi) for Firefox
 
 DEST is the extension directory for --chrome, or the download directory for
 --firefox.
@@ -48,14 +48,14 @@ download() { # url dest
 # --- Chrome/Edge/Chromium (MV3 .zip, unpacked) ------------------------------
 install_chrome() {
   local dir="$DEST"
-  [ -z "$dir" ] && dir="$HOME/.local/share/chess-com-companion/chrome-extension"
+  [ -z "$dir" ] && dir="$HOME/.local/share/@companion.chess.com/browser/chrome-extension"
   mkdir -p "$dir"
   local tmp
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
-  download "$BASE_URL/chess-com-companion-v3.zip" \
-    "$tmp/chess-com-companion-v3.zip"
-  unzip -q -o "$tmp/chess-com-companion-v3.zip" -d "$dir"
+  download "$BASE_URL/@companion.chess.com/browser-v3.zip" \
+    "$tmp/@companion.chess.com/browser-v3.zip"
+  unzip -q -o "$tmp/@companion.chess.com/browser-v3.zip" -d "$dir"
   log "Unpacked extension to $dir"
   cat <<EOF
 
@@ -72,14 +72,14 @@ install_firefox() {
   local dir="$DEST"
   [ -z "$dir" ] && dir="$HOME/Downloads"
   mkdir -p "$dir"
-  download "$BASE_URL/chess-com-companion-v2.xpi" \
-    "$dir/chess-com-companion-v2.xpi"
+  download "$BASE_URL/@companion.chess.com/browser-v2.xpi" \
+    "$dir/@companion.chess.com/browser-v2.xpi"
   cat <<EOF
 
 Next steps (Firefox):
   1. Open about:debugging#/runtime/this-firefox
   2. Click "Load Temporary Add-on…" and pick:
-       $dir/chess-com-companion-v2.xpi
+       $dir/@companion.chess.com/browser-v2.xpi
   For a permanent install, the .xpi must be signed — self-hosted unsigned
   extensions are not accepted by release Firefox.
 EOF
